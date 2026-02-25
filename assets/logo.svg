@@ -1,0 +1,35 @@
+<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sun rays -->
+  <g id="sun-rays" fill="#D7A44B">
+    <!-- Top ray -->
+    <rect x="95" y="8" width="10" height="20" rx="5"/>
+    <!-- Top right ray -->
+    <rect x="125" y="18" width="14" height="14" rx="7" transform="rotate(45 132 25)"/>
+    <!-- Top left ray -->
+    <rect x="61" y="18" width="14" height="14" rx="7" transform="rotate(-45 68 25)"/>
+  </g>
+
+  <!-- Heart shape - Left half (Blue) -->
+  <path d="M 100 130 C 75 110, 55 95, 55 75 C 55 60, 65 50, 75 50 C 85 50, 95 60, 100 70 L 100 130 Z" fill="#1F5B8C" />
+
+  <!-- Heart shape - Right half (Gold) -->
+  <path d="M 100 130 C 125 110, 145 95, 145 75 C 145 60, 135 50, 125 50 C 115 50, 105 60, 100 70 L 100 130 Z" fill="#D7A44B" />
+
+  <!-- House icon inside heart -->
+  <g id="house" transform="translate(100, 85)">
+    <!-- Roof -->
+    <polygon points="0,-15 -18,0 18,0" fill="#F9F5F0" stroke="#1F5B8C" stroke-width="1.5"/>
+    <!-- House walls -->
+    <rect x="-15" y="0" width="30" height="20" fill="#F9F5F0" stroke="#1F5B8C" stroke-width="1.5"/>
+    <!-- Door -->
+    <rect x="-5" y="8" width="10" height="12" fill="#1F5B8C"/>
+    <!-- Left window -->
+    <rect x="-12" y="2" width="6" height="6" fill="#90CAF9" stroke="#1F5B8C" stroke-width="1"/>
+    <!-- Right window -->
+    <rect x="6" y="2" width="6" height="6" fill="#90CAF9" stroke="#1F5B8C" stroke-width="1"/>
+  </g>
+
+  <!-- Text -->
+  <text x="100" y="165" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#1F5B8C" letter-spacing="1">LEGACY</text>
+  <text x="100" y="182" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#D7A44B" letter-spacing="1">HOME CARE</text>
+</svg>

@@ -1,0 +1,229 @@
+/* Chat Widget */
+#chat-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+
+#chat-widget-button {
+    background-color: #005792;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+#chat-notification-dot {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 10px;
+    height: 10px;
+    background-color: #ff4d4d;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+#chat-window {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 400px;
+    max-width: 90vw;
+    height: 500px;
+    max-height: 70vh;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: scale(0.95);
+    opacity: 0;
+    transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+    transform-origin: bottom right;
+}
+
+#chat-window:not(.hidden) {
+    transform: scale(1);
+    opacity: 1;
+}
+
+
+#chat-header {
+    background-color: #005792;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#chat-header h3 {
+    margin: 0;
+    font-size: 1.1em;
+}
+
+#close-chat-button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+#chat-body {
+    display: flex;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+#contact-list {
+    width: 120px;
+    border-right: 1px solid #eee;
+    overflow-y: auto;
+    background-color: #f9f9f9;
+}
+
+.contact {
+    padding: 15px 10px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    font-size: 0.9em;
+    display: flex;
+    flex-direction: column;
+}
+
+.contact:hover {
+    background-color: #f0f0f0;
+}
+
+.contact.active {
+    background-color: #e0eaf1;
+    font-weight: bold;
+}
+
+.contact-name {
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.contact-role {
+    font-size: 0.8em;
+    color: #666;
+}
+
+
+#conversation-view {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+#message-list {
+    flex-grow: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background-color: #f4f7fa;
+}
+
+#message-list .message-placeholder {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #999;
+}
+
+.message {
+    margin-bottom: 15px;
+    max-width: 80%;
+    display: flex;
+    flex-direction: column;
+}
+
+.message .message-content {
+    padding: 10px 15px;
+    border-radius: 18px;
+    word-wrap: break-word;
+}
+
+.message .message-sender {
+    font-size: 0.8em;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+
+.message.sent {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+.message.sent .message-content {
+    background-color: #007bff;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.message.received {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+.message.received .message-content {
+    background-color: #e9e9eb;
+    color: #333;
+    border-bottom-left-radius: 4px;
+}
+
+
+#message-form {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #ddd;
+    background-color: #fff;
+}
+
+#message-input {
+    flex-grow: 1;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    padding: 10px 15px;
+    font-size: 1em;
+}
+
+#message-input:disabled {
+    background-color: #f9f9f9;
+}
+
+#message-form button {
+    background-color: #005792;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    margin-left: 10px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+#message-form button:disabled {
+    background-color: #a0c8e0;
+    cursor: not-allowed;
+}
+
+.hidden {
+    display: none !important;
+}

@@ -1,0 +1,28 @@
+{
+  "name": "new-app-management",
+  "version": "1.0.0",
+  "description": "This package contains a complete, production-ready blueprint for a mobile-friendly home care management system with Staff, Supervisor, and Owner dashboards.",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "build": "node build.js",
+    "smoke:test": "node test/smoke_test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.85.0",
+    "socket.io": "^4.8.3",
+    "ws": "^8.19.0"
+  },
+  "devDependencies": {
+    "puppeteer": "^24.37.5"
+  }
+}

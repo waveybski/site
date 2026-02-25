@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Manager - Legacy Home Care</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2f6f6d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="CareDash">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/mobile-optimizations.css">
+    <style>
+        .schedule-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-header h1 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .btn-outline {
+            background: white;
+            border: 1px solid #ddd;
+            color: #333;
+        }
+        .btn-outline:hover {
+            background: #f8f9fa;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 1.5rem;
+        }
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover {
+            color: #333;
+        }
+        .tab-btn.active {
+            color: #007bff;
+            border-bottom-color: #007bff;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .upload-zone {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: #fafafa;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #007bff;
+            background: #f0f7ff;
+        }
+        .upload-zone i {
+            font-size: 3rem;
+            color: #007bff;
+            margin-bottom: 1rem;
+        }
+        .upload-zone h3 {
+            margin: 0 0 0.5rem 0;
+        }
+        .upload-zone p {
+            color: #666;
+            margin: 0;
+        }
+        .upload-zone input[type="file"] {
+            display: none;
+        }
+        .csv-format-info {
+            background: #e7f3ff;
+            border: 1px solid #b6d4fe;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+        .csv-format-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: #0056b3;
+        }
+        .csv-format-info code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        .schedule-form {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+            color: #333;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 0.6rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+        }
+        .tasks-input-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+        .tasks-input-section h4 {
+            margin: 0 0 0.75rem 0;
+        }
+        .task-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .task-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #e9ecef;
+            padding: 0.4rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .task-chip.selected {
+            background: #007bff;
+            color: white;
+        }
+        .task-chip input[type="checkbox"] {
+            margin: 0;
+        }
+        .custom-tasks-input {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .custom-tasks-input input {
+            flex: 1;
+        }
+        .schedule-table-container {
+            overflow-x: auto;
+            margin-top: 1.5rem;
+        }
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .schedule-table th, .schedule-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .schedule-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        .schedule-table tr:hover {
+            background: #f8f9fa;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .role-cna { background: #d4edda; color: #155724; }
+        .role-lpn { background: #cce5ff; color: #004085; }
+        .role-rn { background: #e2d5f1; color: #4a1f7a; }
+        .role-therapist { background: #fff3cd; color: #856404; }
+        .task-count-badge {
+            background: #6c757d;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+        .action-btns {
+            display: flex;
+            gap: 4px;
+        }
+        .action-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .action-btn.edit {
+            background: #ffc107;
+            color: #333;
+        }
+        .action-btn.delete {
+            background: #dc3545;
+            color: white;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-card.green { background: linear-gradient(135deg, #11998e, #38ef7d); }
+        .stat-card.orange { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .stat-card.blue { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            max-width: 600px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .modal-header h2 {
+            margin: 0;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        .empty-state i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .header-actions {
+                width: 100%;
+            }
+            .header-actions .btn {
+                flex: 1;
+                justify-content: center;
+            }
+            .tabs {
+                overflow-x: auto;
+            }
+            .tab-btn {
+                white-space: nowrap;
+                padding: 0.75rem 1rem;
+            }
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-bar select, .filter-bar input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="schedule-container">
+        <header class="page-header">
+            <h1><i class="fas fa-calendar-alt"></i> Schedule Manager</h1>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="location.href='supervisor-dashboard.html'">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </button>
+                <button class="btn btn-success" id="export-csv-btn">
+                    <i class="fas fa-download"></i> Export CSV
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar" id="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-total-shifts">0</div>
+                <div class="stat-label">Total Shifts Today</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-value" id="stat-staff-count">0</div>
+                <div class="stat-label">Staff Assigned</div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-value" id="stat-total-tasks">0</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card blue">
+                <div class="stat-value" id="stat-completion">0%</div>
+                <div class="stat-label">Completion Rate</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="view-schedule">View Schedule</button>
+            <button class="tab-btn" data-tab="add-entry">Add Entry</button>
+            <button class="tab-btn" data-tab="upload-csv">Upload CSV</button>
+        </div>
+
+        <!-- View Schedule Tab -->
+        <div class="tab-content active" id="view-schedule">
+            <div class="filter-bar">
+                <select id="filter-date">
+                    <option value="">All Dates</option>
+                </select>
+                <select id="filter-role">
+                    <option value="">All Roles</option>
+                    <option value="cna">CNA</option>
+                    <option value="lpn">LPN</option>
+                    <option value="rn">RN</option>
+                    <option value="therapist">Therapist</option>
+                </select>
+                <select id="filter-staff">
+                    <option value="">All Staff</option>
+                </select>
+                <input type="text" id="search-input" placeholder="Search client or staff...">
+            </div>
+
+            <div class="schedule-table-container">
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Staff</th>
+                            <th>Role</th>
+                            <th>Client</th>
+                            <th>Shift Time</th>
+                            <th>Tasks</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="schedule-table-body">
+                        <!-- Schedule rows will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" id="empty-state" style="display:none;">
+                <i class="fas fa-calendar-times"></i>
+                <h3>No Schedule Entries</h3>
+                <p>Upload a CSV or add entries manually to get started.</p>
+            </div>
+        </div>
+
+        <!-- Add Entry Tab -->
+        <div class="tab-content" id="add-entry">
+            <div class="schedule-form">
+                <h3><i class="fas fa-plus-circle"></i> Add Schedule Entry</h3>
+                <form id="schedule-entry-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="entry-date">Date *</label>
+                            <input type="date" id="entry-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="entry-staff">Staff Member *</label>
+                            <select id="entry-staff" required>
+                                <option value="">Select staff...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="entry-role">Role *</label>
+                            <select id="entry-role" required>
+                                <option value="">Select role...</option>
+                                <option value="cna">CNA</option>
+                                <option value="lpn">LPN</option>
+                                <option value="rn">RN</option>
+                                <option value="therapist">Therapist</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="entry-client">Client Name *</label>
+                            <input type="text" id="entry-client" placeholder="Enter client name..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="entry-start">Shift Start *</label>
+                            <input type="time" id="entry-start" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="entry-end">Shift End *</label>
+                            <input type="time" id="entry-end" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="entry-address">Client Address</label>
+                        <input type="text" id="entry-address" placeholder="Optional: Enter address...">
+                    </div>
+
+                    <div class="tasks-input-section">
+                        <h4><i class="fas fa-tasks"></i> Assign Tasks</h4>
+                        <div class="task-chips" id="task-chips">
+                            <label class="task-chip"><input type="checkbox" name="tasks" value="Bathing"> Bathing</label>
+                            <label class="task-chip"><input type="checkbox" name="tasks" value="Grooming"> Grooming</label>
+                            <label class="task-chip"><input type="checkbox" name="tasks" value="Meal Prep"> Meal Prep</label>
+                            <label class="task-chip"><input type="checkbox" name="tasks" value="Medication Reminders"> Medication Reminders</label>
+                            <label class="task-chip"><input type="checkbox" name="tasks" value="Light Housekeeping"> Light Housekeeping</label>
+                            <label class="task-chip"><input type="checkbox" name="tasks" value="Companionship"> Companionship</label>
+                            <label class="task-chip"><input type="checkbox" name="tasks" value="Transportation"> Transportation</label>
+                            <label class="task-chip"><input type="checkbox" name="tasks" value="Vital Signs"> Vital Signs</label>
+                            <label class="task-chip"><input type="checkbox" name="tasks" value="Wound Care"> Wound Care</label>
+                            <label class="task-chip"><input type="checkbox" name="tasks" value="Physical Therapy"> Physical Therapy</label>
+                            <label class="task-chip"><input type="checkbox" name="tasks" value="Occupational Therapy"> Occupational Therapy</label>
+                        </div>
+                        <div class="custom-tasks-input">
+                            <input type="text" id="custom-task-input" placeholder="Add custom task...">
+                            <button type="button" class="btn btn-secondary" id="add-custom-task-btn">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top:1rem;">
+                        <label for="entry-notes">Notes</label>
+                        <textarea id="entry-notes" rows="2" placeholder="Optional notes..."></textarea>
+                    </div>
+
+                    <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Entry
+                        </button>
+                        <button type="reset" class="btn btn-outline">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Upload CSV Tab -->
+        <div class="tab-content" id="upload-csv">
+            <div class="upload-zone" id="upload-zone">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h3>Upload Schedule CSV</h3>
+                <p>Drag & drop your CSV file here, or click to browse</p>
+                <input type="file" id="csv-file-input" accept=".csv">
+            </div>
+
+            <div class="csv-format-info">
+                <h4><i class="fas fa-info-circle"></i> CSV Format Guide</h4>
+                <p>Your CSV should have these columns (header row required):</p>
+                <code>Date, Staff Name, Staff ID, Role, Client Name, Shift Start, Shift End, Tasks, Address, Notes</code>
+                <p style="margin-top:0.75rem;"><strong>Example:</strong></p>
+                <code>2026-02-25, John Smith, john_cna, CNA, Mary Johnson, 08:00, 16:00, "Bathing,Grooming,Meal Prep", 123 Main St, Regular visit</code>
+                <p style="margin-top:0.75rem;">Tasks should be comma-separated within quotes. Dates can be YYYY-MM-DD or MM/DD/YYYY format.</p>
+                <button class="btn btn-outline" id="download-template-btn" style="margin-top:1rem;">
+                    <i class="fas fa-download"></i> Download Template
+                </button>
+            </div>
+
+            <div id="csv-preview" style="display:none;margin-top:1.5rem;">
+                <h4><i class="fas fa-eye"></i> Preview Import</h4>
+                <div class="schedule-table-container" id="csv-preview-table"></div>
+                <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+                    <button class="btn btn-success" id="confirm-import-btn">
+                        <i class="fas fa-check"></i> Confirm Import
+                    </button>
+                    <button class="btn btn-secondary" id="cancel-import-btn">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="edit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Edit Schedule Entry</h2>
+                <button class="close-btn" id="close-edit-modal">&times;</button>
+            </div>
+            <form id="edit-entry-form">
+                <input type="hidden" id="edit-entry-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-date">Date</label>
+                        <input type="date" id="edit-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-staff">Staff</label>
+                        <select id="edit-staff" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-role">Role</label>
+                        <select id="edit-role" required>
+                            <option value="cna">CNA</option>
+                            <option value="lpn">LPN</option>
+                            <option value="rn">RN</option>
+                            <option value="therapist">Therapist</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-client">Client</label>
+                        <input type="text" id="edit-client" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-start">Start</label>
+                        <input type="time" id="edit-start" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-end">End</label>
+                        <input type="time" id="edit-end" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-tasks">Tasks (comma-separated)</label>
+                    <input type="text" id="edit-tasks" placeholder="Bathing, Grooming, Meal Prep...">
+                </div>
+                <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <button type="button" class="btn btn-outline" id="cancel-edit-btn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script>
+    (function() {
+        'use strict';
+
+        // Storage keys
+        const SCHEDULE_KEY = 'staffSchedules';
+        const TASKS_KEY = 'staffTaskChecklists';
+
+        // Demo staff list
+        const staffList = [
+            { id: 'john_cna', name: 'John Smith', role: 'cna' },
+            { id: 'jane_lpn', name: 'Jane Doe', role: 'lpn' },
+            { id: 'nurse_sarah', name: 'Sarah Wilson', role: 'rn' },
+            { id: 'therapist_mike', name: 'Mike Thompson', role: 'therapist' },
+            { id: 'mary_cna', name: 'Mary Johnson', role: 'cna' }
+        ];
+
+        // Get schedules from localStorage
+        function getSchedules() {
+            return JSON.parse(localStorage.getItem(SCHEDULE_KEY) || '[]');
+        }
+
+        // Save schedules
+        function saveSchedules(schedules) {
+            localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedules));
+            generateTasksFromSchedule(schedules);
+        }
+
+        // Generate task checklists from schedule
+        function generateTasksFromSchedule(schedules) {
+            const allTasks = JSON.parse(localStorage.getItem(TASKS_KEY) || '{}');
+            const today = new Date().toISOString().split('T')[0];
+
+            schedules.forEach(entry => {
+                if (entry.date === today) {
+                    const userKey = `${entry.staffId}_${entry.date}`;
+                    const tasks = (entry.tasks || []).map((taskName, i) => ({
+                        id: `scheduled-${i}-${Date.now()}`,
+                        name: taskName,
+                        dueTime: entry.shiftEnd || null,
+                        required: true,
+                        completed: false,
+                        completedAt: null,
+                        notes: '',
+                        status: 'pending',
+                        showNotes: false,
+                        clientName: entry.clientName,
+                        fromSchedule: true
+                    }));
+
+                    // Merge with existing or create new
+                    if (!allTasks[userKey]) {
+                        allTasks[userKey] = {
+                            userId: entry.staffId,
+                            date: entry.date,
+                            shiftStart: `${entry.date}T${entry.shiftStart}:00`,
+                            tasks: tasks
+                        };
+                    } else {
+                        // Add scheduled tasks that don't already exist
+                        const existingNames = allTasks[userKey].tasks.map(t => t.name);
+                        tasks.forEach(t => {
+                            if (!existingNames.includes(t.name)) {
+                                allTasks[userKey].tasks.push(t);
+                            }
+                        });
+                    }
+                }
+            });
+
+            localStorage.setItem(TASKS_KEY, JSON.stringify(allTasks));
+        }
+
+        // Populate staff dropdowns
+        function populateStaffDropdowns() {
+            const dropdowns = ['entry-staff', 'edit-staff', 'filter-staff'];
+            dropdowns.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const currentVal = el.value;
+                const isFilter = id === 'filter-staff';
+                el.innerHTML = isFilter ? '<option value="">All Staff</option>' : '<option value="">Select staff...</option>';
+                staffList.forEach(s => {
+                    el.innerHTML += `<option value="${s.id}">${s.name} (${s.role.toUpperCase()})</option>`;
+                });
+                el.value = currentVal;
+            });
+        }
+
+        // Populate date filter
+        function populateDateFilter() {
+            const schedules = getSchedules();
+            const dates = [...new Set(schedules.map(s => s.date))].sort().reverse();
+            const el = document.getElementById('filter-date');
+            if (!el) return;
+            el.innerHTML = '<option value="">All Dates</option>';
+            dates.forEach(d => {
+                const formatted = new Date(d + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                el.innerHTML += `<option value="${d}">${formatted}</option>`;
+            });
+        }
+
+        // Render schedule table
+        function renderScheduleTable() {
+            const schedules = getSchedules();
+            const tbody = document.getElementById('schedule-table-body');
+            const emptyState = document.getElementById('empty-state');
+            
+            // Apply filters
+            const dateFilter = document.getElementById('filter-date')?.value || '';
+            const roleFilter = document.getElementById('filter-role')?.value || '';
+            const staffFilter = document.getElementById('filter-staff')?.value || '';
+            const searchTerm = document.getElementById('search-input')?.value?.toLowerCase() || '';
+
+            const filtered = schedules.filter(s => {
+                if (dateFilter && s.date !== dateFilter) return false;
+                if (roleFilter && s.role !== roleFilter) return false;
+                if (staffFilter && s.staffId !== staffFilter) return false;
+                if (searchTerm) {
+                    const searchable = `${s.staffName} ${s.clientName} ${s.address || ''}`.toLowerCase();
+                    if (!searchable.includes(searchTerm)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            tbody.innerHTML = filtered.map(entry => {
+                const roleClass = `role-${entry.role}`;
+                const taskCount = entry.tasks?.length || 0;
+                const dateFormatted = new Date(entry.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                
+                // Check completion status
+                const allTasks = JSON.parse(localStorage.getItem(TASKS_KEY) || '{}');
+                const userKey = `${entry.staffId}_${entry.date}`;
+                const userData = allTasks[userKey];
+                let statusHtml = '<span class="role-badge" style="background:#e9ecef;color:#666;">Pending</span>';
+                if (userData) {
+                    const completed = userData.tasks?.filter(t => t.completed).length || 0;
+                    const total = userData.tasks?.length || 0;
+                    if (completed === total && total > 0) {
+                        statusHtml = '<span class="role-badge" style="background:#d4edda;color:#155724;">Complete</span>';
+                    } else if (completed > 0) {
+                        statusHtml = `<span class="role-badge" style="background:#fff3cd;color:#856404;">${completed}/${total}</span>`;
+                    }
+                }
+
+                return `
+                    <tr data-id="${entry.id}">
+                        <td>${dateFormatted}</td>
+                        <td>${entry.staffName}</td>
+                        <td><span class="role-badge ${roleClass}">${entry.role.toUpperCase()}</span></td>
+                        <td>${entry.clientName}</td>
+                        <td>${entry.shiftStart} - ${entry.shiftEnd}</td>
+                        <td><span class="task-count-badge">${taskCount} tasks</span></td>
+                        <td>${statusHtml}</td>
+                        <td class="action-btns">
+                            <button class="action-btn edit" onclick="editEntry('${entry.id}')"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn delete" onclick="deleteEntry('${entry.id}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateStats();
+        }
+
+        // Update stats
+        function updateStats() {
+            const schedules = getSchedules();
+            const today = new Date().toISOString().split('T')[0];
+            const todaySchedules = schedules.filter(s => s.date === today);
+            const uniqueStaff = [...new Set(todaySchedules.map(s => s.staffId))];
+            const totalTasks = todaySchedules.reduce((sum, s) => sum + (s.tasks?.length || 0), 0);
+
+            // Calculate completion
+            const allTasks = JSON.parse(localStorage.getItem(TASKS_KEY) || '{}');
+            let completed = 0, total = 0;
+            Object.keys(allTasks).forEach(key => {
+                if (key.endsWith(`_${today}`)) {
+                    const userData = allTasks[key];
+                    userData.tasks?.forEach(t => {
+                        total++;
+                        if (t.completed) completed++;
+                    });
+                }
+            });
+            const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('stat-total-shifts').textContent = todaySchedules.length;
+            document.getElementById('stat-staff-count').textContent = uniqueStaff.length;
+            document.getElementById('stat-total-tasks').textContent = totalTasks;
+            document.getElementById('stat-completion').textContent = `${completionRate}%`;
+        }
+
+        // Tab switching
+        function setupTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(btn.dataset.tab)?.classList.add('active');
+                });
+            });
+        }
+
+        // Form submission
+        function setupForm() {
+            const form = document.getElementById('schedule-entry-form');
+            if (!form) return;
+
+            // Set default date to today
+            document.getElementById('entry-date').value = new Date().toISOString().split('T')[0];
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const selectedTasks = [...form.querySelectorAll('input[name="tasks"]:checked')].map(cb => cb.value);
+                const staffSelect = document.getElementById('entry-staff');
+                const staffOption = staffSelect.options[staffSelect.selectedIndex];
+                
+                const entry = {
+                    id: `schedule-${Date.now()}`,
+                    date: document.getElementById('entry-date').value,
+                    staffId: staffSelect.value,
+                    staffName: staffOption.text.split(' (')[0],
+                    role: document.getElementById('entry-role').value,
+                    clientName: document.getElementById('entry-client').value,
+                    shiftStart: document.getElementById('entry-start').value,
+                    shiftEnd: document.getElementById('entry-end').value,
+                    address: document.getElementById('entry-address').value,
+                    tasks: selectedTasks,
+                    notes: document.getElementById('entry-notes').value
+                };
+
+                const schedules = getSchedules();
+                schedules.push(entry);
+                saveSchedules(schedules);
+                
+                form.reset();
+                document.getElementById('entry-date').value = new Date().toISOString().split('T')[0];
+                populateDateFilter();
+                renderScheduleTable();
+                
+                // Switch to view tab
+                document.querySelector('.tab-btn[data-tab="view-schedule"]').click();
+                alert('Schedule entry added successfully!');
+            });
+
+            // Custom task button
+            document.getElementById('add-custom-task-btn')?.addEventListener('click', () => {
+                const input = document.getElementById('custom-task-input');
+                const value = input.value.trim();
+                if (!value) return;
+
+                const chipsContainer = document.getElementById('task-chips');
+                const chip = document.createElement('label');
+                chip.className = 'task-chip';
+                chip.innerHTML = `<input type="checkbox" name="tasks" value="${value}" checked> ${value}`;
+                chipsContainer.appendChild(chip);
+                input.value = '';
+            });
+        }
+
+        // CSV Upload
+        function setupCSVUpload() {
+            const uploadZone = document.getElementById('upload-zone');
+            const fileInput = document.getElementById('csv-file-input');
+            let pendingData = [];
+
+            uploadZone?.addEventListener('click', () => fileInput.click());
+            uploadZone?.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+            uploadZone?.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+            uploadZone?.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                const file = e.dataTransfer.files[0];
+                if (file) handleCSVFile(file);
+            });
+
+            fileInput?.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) handleCSVFile(file);
+            });
+
+            function handleCSVFile(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    pendingData = parseCSV(e.target.result);
+                    showCSVPreview(pendingData);
+                };
+                reader.readAsText(file);
+            }
+
+            function parseCSV(text) {
+                const lines = text.trim().split('\n');
+                if (lines.length < 2) return [];
+
+                const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/[^a-z0-9]/g, ''));
+                const entries = [];
+
+                for (let i = 1; i < lines.length; i++) {
+                    const values = parseCSVLine(lines[i]);
+                    if (values.length < 6) continue;
+
+                    const entry = {
+                        id: `schedule-${Date.now()}-${i}`,
+                        date: parseDate(values[0]),
+                        staffName: values[1]?.trim() || '',
+                        staffId: values[2]?.trim() || values[1]?.trim().toLowerCase().replace(/\s+/g, '_') || '',
+                        role: (values[3]?.trim() || 'cna').toLowerCase(),
+                        clientName: values[4]?.trim() || '',
+                        shiftStart: values[5]?.trim() || '',
+                        shiftEnd: values[6]?.trim() || '',
+                        tasks: values[7] ? values[7].split(',').map(t => t.trim()) : [],
+                        address: values[8]?.trim() || '',
+                        notes: values[9]?.trim() || ''
+                    };
+                    entries.push(entry);
+                }
+                return entries;
+            }
+
+            function parseCSVLine(line) {
+                const result = [];
+                let current = '';
+                let inQuotes = false;
+
+                for (let char of line) {
+                    if (char === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (char === ',' && !inQuotes) {
+                        result.push(current.trim());
+                        current = '';
+                    } else {
+                        current += char;
+                    }
+                }
+                result.push(current.trim());
+                return result;
+            }
+
+            function parseDate(dateStr) {
+                if (!dateStr) return new Date().toISOString().split('T')[0];
+                dateStr = dateStr.trim();
+                if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
+                if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
+                    const [m, d, y] = dateStr.split('/');
+                    return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+                }
+                return new Date().toISOString().split('T')[0];
+            }
+
+            function showCSVPreview(data) {
+                const previewDiv = document.getElementById('csv-preview');
+                const tableDiv = document.getElementById('csv-preview-table');
+                
+                if (data.length === 0) {
+                    alert('No valid data found in CSV file.');
+                    return;
+                }
+
+                tableDiv.innerHTML = `
+                    <table class="schedule-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Staff</th>
+                                <th>Role</th>
+                                <th>Client</th>
+                                <th>Shift</th>
+                                <th>Tasks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.map(e => `
+                                <tr>
+                                    <td>${e.date}</td>
+                                    <td>${e.staffName}</td>
+                                    <td>${e.role.toUpperCase()}</td>
+                                    <td>${e.clientName}</td>
+                                    <td>${e.shiftStart} - ${e.shiftEnd}</td>
+                                    <td>${e.tasks.length} tasks</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+
+                previewDiv.style.display = 'block';
+            }
+
+            document.getElementById('confirm-import-btn')?.addEventListener('click', () => {
+                if (pendingData.length === 0) return;
+                const schedules = getSchedules();
+                schedules.push(...pendingData);
+                saveSchedules(schedules);
+                pendingData = [];
+                
+                document.getElementById('csv-preview').style.display = 'none';
+                populateDateFilter();
+                renderScheduleTable();
+                document.querySelector('.tab-btn[data-tab="view-schedule"]').click();
+                alert(`Successfully imported ${pendingData.length || 'all'} schedule entries!`);
+            });
+
+            document.getElementById('cancel-import-btn')?.addEventListener('click', () => {
+                pendingData = [];
+                document.getElementById('csv-preview').style.display = 'none';
+            });
+
+            // Download template
+            document.getElementById('download-template-btn')?.addEventListener('click', () => {
+                const template = 'Date,Staff Name,Staff ID,Role,Client Name,Shift Start,Shift End,Tasks,Address,Notes\n' +
+                    '2026-02-25,John Smith,john_cna,CNA,Mary Johnson,08:00,16:00,"Bathing,Grooming,Meal Prep",123 Main St,Regular visit\n' +
+                    '2026-02-25,Jane Doe,jane_lpn,LPN,Robert Brown,09:00,17:00,"Vital Signs,Medication Reminders,Wound Care",456 Oak Ave,Check blood pressure';
+                
+                const blob = new Blob([template], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'schedule_template.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        // Export CSV
+        function setupExport() {
+            document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+                const schedules = getSchedules();
+                if (schedules.length === 0) {
+                    alert('No schedule data to export.');
+                    return;
+                }
+
+                let csv = 'Date,Staff Name,Staff ID,Role,Client Name,Shift Start,Shift End,Tasks,Address,Notes\n';
+                schedules.forEach(s => {
+                    const tasks = `"${(s.tasks || []).join(',')}"`;
+                    csv += `${s.date},${s.staffName},${s.staffId},${s.role},${s.clientName},${s.shiftStart},${s.shiftEnd},${tasks},${s.address || ''},${s.notes || ''}\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `schedule_export_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        // Edit entry
+        window.editEntry = function(id) {
+            const schedules = getSchedules();
+            const entry = schedules.find(s => s.id === id);
+            if (!entry) return;
+
+            document.getElementById('edit-entry-id').value = entry.id;
+            document.getElementById('edit-date').value = entry.date;
+            document.getElementById('edit-staff').value = entry.staffId;
+            document.getElementById('edit-role').value = entry.role;
+            document.getElementById('edit-client').value = entry.clientName;
+            document.getElementById('edit-start').value = entry.shiftStart;
+            document.getElementById('edit-end').value = entry.shiftEnd;
+            document.getElementById('edit-tasks').value = (entry.tasks || []).join(', ');
+
+            document.getElementById('edit-modal').classList.add('show');
+        };
+
+        // Delete entry
+        window.deleteEntry = function(id) {
+            if (!confirm('Delete this schedule entry?')) return;
+            let schedules = getSchedules();
+            schedules = schedules.filter(s => s.id !== id);
+            saveSchedules(schedules);
+            populateDateFilter();
+            renderScheduleTable();
+        };
+
+        // Edit modal
+        function setupEditModal() {
+            const modal = document.getElementById('edit-modal');
+            const form = document.getElementById('edit-entry-form');
+
+            document.getElementById('close-edit-modal')?.addEventListener('click', () => modal.classList.remove('show'));
+            document.getElementById('cancel-edit-btn')?.addEventListener('click', () => modal.classList.remove('show'));
+            modal?.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
+
+            form?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('edit-entry-id').value;
+                const schedules = getSchedules();
+                const idx = schedules.findIndex(s => s.id === id);
+                if (idx === -1) return;
+
+                const staffSelect = document.getElementById('edit-staff');
+                const tasksStr = document.getElementById('edit-tasks').value;
+
+                schedules[idx] = {
+                    ...schedules[idx],
+                    date: document.getElementById('edit-date').value,
+                    staffId: staffSelect.value,
+                    staffName: staffSelect.options[staffSelect.selectedIndex].text.split(' (')[0],
+                    role: document.getElementById('edit-role').value,
+                    clientName: document.getElementById('edit-client').value,
+                    shiftStart: document.getElementById('edit-start').value,
+                    shiftEnd: document.getElementById('edit-end').value,
+                    tasks: tasksStr.split(',').map(t => t.trim()).filter(t => t)
+                };
+
+                saveSchedules(schedules);
+                modal.classList.remove('show');
+                renderScheduleTable();
+            });
+        }
+
+        // Filter listeners
+        function setupFilters() {
+            ['filter-date', 'filter-role', 'filter-staff', 'search-input'].forEach(id => {
+                document.getElementById(id)?.addEventListener('input', renderScheduleTable);
+                document.getElementById(id)?.addEventListener('change', renderScheduleTable);
+            });
+        }
+
+        // Auth check
+        function checkAuth() {
+            const user = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+            const role = (user.role || '').toLowerCase();
+            if (!['supervisor', 'owner', 'agency_owner'].includes(role)) {
+                alert('Access denied. Supervisor access required.');
+                location.href = '../index.html';
+                return false;
+            }
+            return true;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!checkAuth()) return;
+            
+            populateStaffDropdowns();
+            populateDateFilter();
+            setupTabs();
+            setupForm();
+            setupCSVUpload();
+            setupExport();
+            setupEditModal();
+            setupFilters();
+            renderScheduleTable();
+        });
+    })();
+    </script>
+    
+    <!-- Mobile Navigation -->
+    <script src="../js/mobile-nav.js"></script>
+    <script src="../js/mobile-utils.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        });
+    }
+    </script>
+</body>
+</html>

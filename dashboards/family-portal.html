@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Portal - Legacy Home Care</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2f6f6d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="CareDash">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/chat.css">
+    <link rel="stylesheet" href="../css/mobile-optimizations.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.svg" alt="Legacy Home Care" class="logo-img" />
+                <h3>Legacy Home Care</h3>
+            </div>
+            <nav>
+                <ul class="sidebar-nav">
+                    <li><a href="#" class="active" data-view="dashboard">Dashboard</a></li>
+                    <li><a href="#" data-view="logs">Visit Logs</a></li>
+                    <li><a href="#" data-view="summaries">📋 Shift Summaries</a></li>
+                    <li><a href="#" data-view="reports">Reports</a></li>
+                    <li><a href="#" data-view="care">Care Plan</a></li>
+                    <li><a href="#" data-view="settings">Settings</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logout-button">Logout</button>
+            </div>
+        </aside>
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <h1>Family Portal</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <span id="user-name"></span>
+                        <span id="user-role"></span>
+                    </div>
+                </div>
+            </header>
+
+            <section class="dashboard-section">
+                <h2>Client Information</h2>
+                <div id="client-info">
+                    <p><strong>Client Name:</strong> <span id="client-name"></span></p>
+                    <p><strong>Care Plan:</strong> <span id="client-care-plan"></span></p>
+                </div>
+            </section>
+
+            <section class="dashboard-section">
+                <h2>Contact Assigned Staff</h2>
+                <div id="staff-contact-info">
+                    <!-- Staff contact info will be dynamically inserted here -->
+                </div>
+            </section>
+
+            <section class="dashboard-section">
+                <h2>Visit Logs</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Staff Member</th>
+                                <th>Tasks Completed</th>
+                                <th>Activity</th>
+                                <th>Mood</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="visit-logs-table-body">
+                            <!-- Visit logs will be dynamically inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+    <div id="notification-container"></div>
+
+    <!-- Chat Widget -->
+    <div id="chat-widget">
+        <button id="chat-widget-button">
+            <i class="fas fa-comments"></i>
+            <span id="chat-notification-dot" class="hidden"></span>
+        </button>
+        <div id="chat-window" class="hidden">
+            <div id="chat-header">
+                <h3>Live Chat</h3>
+                <button id="close-chat-button">&times;</button>
+            </div>
+            <div id="chat-body">
+                <div id="contact-list">
+                    <!-- Contacts will be populated by JS -->
+                </div>
+                <div id="conversation-view">
+                    <div id="message-list">
+                        <!-- Select a contact to view messages -->
+                    </div>
+                    <form id="message-form">
+                        <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off" disabled>
+                        <button type="submit" disabled><i class="fas fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/branding-loader.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/subscription.js"></script>
+    <script src="../js/family.js"></script>
+    <script src="../js/chat.js"></script>
+    <script>
+    (function(){
+        const raw = localStorage.getItem('loggedInUser');
+        if(!raw){ location.href = '../index.html'; return; }
+        try{
+            const user = JSON.parse(raw);
+            if(!user){ location.href = '../index.html'; return; }
+            const role = user.role || user.userRole || user.roleName || '';
+            if(document.getElementById('user-name')){
+                document.getElementById('user-name').textContent = user.name || user.username || user.email || 'User';
+            }
+            if(document.getElementById('user-role')){
+                document.getElementById('user-role').textContent = role || '';
+            }
+            const map = { owner: 'owner-dashboard.html', supervisor: 'supervisor-dashboard.html', cna: 'staff-dashboard.html', rn: 'nurse-dashboard.html', therapist: 'therapist-dashboard.html', family: 'family-portal.html', agency_owner: 'agency-owner-dashboard.html' };
+            if(role !== 'family'){
+                const target = map[role];
+                if(target) location.href = target; else location.href = '../index.html';
+                return;
+            }
+            const logoutBtn = document.getElementById('logout-button');
+            if(logoutBtn) logoutBtn.addEventListener('click', function(){ localStorage.removeItem('loggedInUser'); location.href = '../index.html'; });
+        }catch(e){ localStorage.removeItem('loggedInUser'); location.href = '../index.html'; }
+    })();
+    </script>
+    
+    <!-- Mobile Navigation -->
+    <script src="../js/mobile-nav.js"></script>
+    <script src="../js/mobile-utils.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        });
+    }
+    </script>
+</body>
+</html>

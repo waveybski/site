@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - Legacy Home Care</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2f6f6d">
+    
+    <!-- iOS PWA Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="CareDash">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/chat.css">
+    <link rel="stylesheet" href="../css/mobile-optimizations.css">
+    <style>
+        /* Dynamic Task Checklist Styles */
+        .section-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .section-header-flex h2 {
+            margin: 0;
+        }
+        .auto-save-indicator {
+            font-size: 0.85rem;
+        }
+        .save-status-saved {
+            color: #28a745;
+        }
+        .save-status-saving {
+            color: #ffc107;
+        }
+        .task-progress-bar {
+            position: relative;
+            height: 28px;
+            background: #e9ecef;
+            border-radius: 14px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.3s ease;
+            border-radius: 14px;
+        }
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #333;
+        }
+        .dynamic-task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .task-item {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1rem;
+            transition: all 0.2s ease;
+        }
+        .task-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .task-item.completed {
+            background: #f0fff4;
+            border-color: #28a745;
+        }
+        .task-item.late {
+            background: #fff8e1;
+            border-color: #ffc107;
+        }
+        .task-item.missed {
+            background: #ffebee;
+            border-color: #dc3545;
+        }
+        .task-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            cursor: pointer;
+            accent-color: #28a745;
+        }
+        .task-content {
+            flex: 1;
+        }
+        .task-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .task-status-badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        .badge-completed {
+            background: #28a745;
+            color: #fff;
+        }
+        .badge-late {
+            background: #ffc107;
+            color: #333;
+        }
+        .badge-missed {
+            background: #dc3545;
+            color: #fff;
+        }
+        .badge-pending {
+            background: #6c757d;
+            color: #fff;
+        }
+        .task-meta {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+        .task-meta i {
+            margin-right: 4px;
+        }
+        .task-timestamp {
+            color: #28a745;
+            font-weight: 500;
+        }
+        .task-due-time {
+            margin-left: 0.75rem;
+        }
+        .task-notes-section {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed #e0e0e0;
+        }
+        .task-notes-toggle {
+            background: none;
+            border: none;
+            color: #007bff;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .task-notes-toggle:hover {
+            text-decoration: underline;
+        }
+        .task-notes-input {
+            width: 100%;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 60px;
+        }
+        .task-notes-display {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #555;
+            white-space: pre-wrap;
+        }
+        .task-actions-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 0.5rem;
+        }
+        .task-actions {
+            margin-top: 1rem;
+            display: flex;
+            gap: 8px;
+        }
+        .modal-small {
+            max-width: 400px;
+        }
+        .schedule-info {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .client-badge, .schedule-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .client-badge {
+            background: #e7f3ff;
+            color: #0056b3;
+        }
+        .schedule-badge {
+            background: #d4edda;
+            color: #155724;
+        }
+        .manual-badge {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .task-client-label {
+            font-size: 0.75rem;
+            color: #666;
+            margin-left: auto;
+        }
+        /* Mobile-First Responsive Styles */
+        @media (max-width: 768px) {
+            .section-header-flex {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            .task-header {
+                flex-wrap: wrap;
+            }
+            .task-meta {
+                flex-basis: 100%;
+                margin-left: 32px;
+            }
+            .task-item {
+                padding: 0.875rem;
+            }
+            .task-checkbox {
+                width: 28px;
+                height: 28px;
+                min-width: 28px;
+            }
+            .task-name {
+                font-size: 1rem;
+                flex-wrap: wrap;
+            }
+            .task-name label {
+                flex-basis: 100%;
+                margin-bottom: 0.25rem;
+            }
+            .task-status-badge {
+                font-size: 0.65rem;
+                padding: 2px 6px;
+            }
+            .task-notes-toggle {
+                padding: 0.5rem 0;
+                font-size: 0.9rem;
+            }
+            .task-notes-input {
+                font-size: 16px; /* Prevents zoom on iOS */
+                min-height: 80px;
+            }
+            .task-progress-bar {
+                height: 32px;
+            }
+            .progress-text {
+                font-size: 0.8rem;
+            }
+            .task-actions {
+                flex-direction: column;
+            }
+            .task-actions button {
+                width: 100%;
+                padding: 0.75rem;
+            }
+            #add-custom-task-btn {
+                padding: 0.875rem 1rem;
+                font-size: 1rem;
+            }
+            .modal-small {
+                max-width: 95%;
+                margin: 1rem;
+            }
+            .modal-content {
+                padding: 1rem;
+            }
+            #custom-task-name,
+            #custom-task-due {
+                font-size: 16px; /* Prevents zoom on iOS */
+                padding: 0.75rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .task-meta {
+                margin-left: 0;
+                margin-top: 0.5rem;
+            }
+            .task-header {
+                gap: 0.5rem;
+            }
+            .task-name {
+                font-size: 0.95rem;
+            }
+            .staff-overview {
+                flex-direction: column;
+            }
+            .staff-overview-card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="staff-dashboard">
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.svg" alt="Legacy Home Care" class="logo-img" />
+                <h3>Legacy Home Care</h3>
+            </div>
+            <nav>
+                <ul class="sidebar-nav">
+                    <li><a href="#" class="active" data-view="dashboard">Dashboard</a></li>
+                    <li><a href="#" data-view="history">Visit History</a></li>
+                    <li><a href="#" data-view="reports">Reports</a></li>
+                    <li><a href="shift-summary-generator.html">📋 Shift Summary</a></li>
+                    <li><a href="#" data-view="profile">My Profile</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <h1>Staff Dashboard</h1>
+                    <p class="header-subtitle">Your shift, your client, and your checklist in one place.</p>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <span id="user-name"></span>
+                        <span id="user-role"></span>
+                    </div>
+                </div>
+            </header>
+
+            <section class="staff-overview" data-view-section="dashboard">
+                <div class="staff-overview-card">
+                    <div class="overview-label">Shift Status</div>
+                    <div class="overview-value" id="shift-status">Offline</div>
+                    <div class="overview-actions">
+                        <button id="clock-in-btn" class="submit-button">Clock In</button>
+                        <button id="clock-out-btn" class="submit-button-secondary">Clock Out</button>
+                    </div>
+                </div>
+                <div class="staff-overview-card">
+                    <div class="overview-label">Current Visit</div>
+                    <div class="overview-value" id="client-name"></div>
+                    <p class="overview-subtext" id="client-care-plan"></p>
+                    <button id="open-checklist-modal" class="submit-button">Open Visit Checklist</button>
+                </div>
+                <div class="staff-overview-card">
+                    <div class="overview-label">Quick Actions</div>
+                    <div class="quick-actions">
+                        <a class="quick-action" href="#visit-log-form">Complete Tasks</a>
+                        <a class="quick-action" href="#incident-report-form">Report Incident</a>
+                        <a class="quick-action" href="#schedule-table-body">View Schedule</a>
+                    </div>
+                </div>
+            </section>
+
+            <div id="staff-main-sections">
+
+            <!-- Dynamic Task Checklist System -->
+            <section class="dashboard-section" data-view-section="dashboard" id="dynamic-task-section">
+                <div class="section-header-flex">
+                    <div>
+                        <h2><i class="fas fa-tasks"></i> Visit Checklist</h2>
+                        <div id="schedule-info" class="schedule-info" style="display:none;">
+                            <span id="client-info-badge" class="client-badge"><i class="fas fa-user"></i> <span id="task-client-name"></span></span>
+                            <span id="schedule-badge" class="schedule-badge"><i class="fas fa-calendar-check"></i> From Schedule</span>
+                        </div>
+                    </div>
+                    <div class="auto-save-indicator">
+                        <span id="save-status" class="save-status-saved"><i class="fas fa-check-circle"></i> Auto-saved</span>
+                    </div>
+                </div>
+                <div class="task-progress-bar">
+                    <div class="progress-fill" id="task-progress-fill"></div>
+                    <span class="progress-text" id="task-progress-text">0 of 0 tasks completed</span>
+                </div>
+                <div id="dynamic-task-list" class="dynamic-task-list">
+                    <!-- Tasks will be dynamically inserted here -->
+                </div>
+                <div class="task-actions">
+                    <button type="button" id="add-custom-task-btn" class="submit-button-secondary"><i class="fas fa-plus"></i> Add Custom Task</button>
+                </div>
+            </section>
+
+            <!-- Add Custom Task Modal -->
+            <div id="add-task-modal" class="modal" style="display:none;">
+                <div class="modal-content modal-small">
+                    <span class="close-button" id="add-task-modal-close">&times;</span>
+                    <h2>Add Custom Task</h2>
+                    <form id="add-task-form">
+                        <div class="form-group">
+                            <label for="custom-task-name">Task Name</label>
+                            <input type="text" id="custom-task-name" placeholder="Enter task name..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="custom-task-due">Due Time (optional)</label>
+                            <input type="time" id="custom-task-due">
+                        </div>
+                        <div style="display:flex;gap:8px;justify-content:flex-end;">
+                            <button type="button" id="add-task-cancel" class="submit-button-secondary">Cancel</button>
+                            <button type="submit" class="submit-button">Add Task</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <form id="visit-log-form" data-view-section="dashboard" style="display:none;">
+
+                <section class="dashboard-section">
+                    <h2>Activities Performed</h2>
+                    <select id="activity-selection" required>
+                        <option value="" disabled selected>Select an activity...</option>
+                        <option value="Crossword Puzzles">Crossword Puzzles</option>
+                        <option value="Word Searches">Word Searches</option>
+                        <option value="Sudoku">Sudoku</option>
+                        <option value="Reading Aloud">Reading Aloud</option>
+                        <option value="Memory Games">Memory Games</option>
+                        <option value="Board/Card Games">Board/Card Games</option>
+                        <option value="Short Walks">Short Walks</option>
+                        <option value="Chair Exercises">Chair Exercises</option>
+                        <option value="Crafting">Crafting</option>
+                        <option value="Listening to Music">Listening to Music</option>
+                        <option value="Movie Discussion">Movie Discussion</option>
+                        <option value="Gardening">Gardening</option>
+                        <option value="Storytelling">Storytelling</option>
+                        <option value="Looking at Photo Albums">Looking at Photo Albums</option>
+                        <option value="Phone/Video Calls">Phone/Video Calls</option>
+                        <option value="Journaling">Journaling</option>
+                        <option value="Cooking/Baking Together">Cooking/Baking Together</option>
+                    </select>
+                </section>
+
+                <section class="dashboard-section">
+                    <h2>Client Mood</h2>
+                    <div class="mood-tracker">
+                        <div class="form-group-radio"><input type="radio" id="mood-happy" name="mood" value="Happy" required><label for="mood-happy">😊 Happy</label></div>
+                        <div class="form-group-radio"><input type="radio" id="mood-neutral" name="mood" value="Neutral"><label for="mood-neutral">😐 Neutral</label></div>
+                        <div class="form-group-radio"><input type="radio" id="mood-sad" name="mood" value="Sad"><label for="mood-sad">😔 Sad</label></div>
+                        <div class="form-group-radio"><input type="radio" id="mood-concerned" name="mood" value="Concerned"><label for="mood-concerned">😟 Concerned</label></div>
+                    </div>
+                </section>
+
+                <section class="dashboard-section">
+                    <h2>Visit Notes</h2>
+                    <textarea id="visit-notes" rows="4" placeholder="Enter any additional notes about the visit..."></textarea>
+                </section>
+
+                <button type="submit" class="submit-button">Submit Visit Log</button>
+            </form>
+
+                <!-- Visit Checklist Modal -->
+                <div id="visit-checklist-modal" class="modal" style="display:none;">
+                    <div class="modal-content">
+                        <span class="close-button" id="visit-checklist-close">&times;</span>
+                        <h2>Visit Checklist</h2>
+                        <form id="visit-checklist-modal-form">
+                            <div class="checklist-grid">
+                                <div class="form-group-checkbox"><input type="checkbox" id="modal-task-bathing" name="tasks" value="Bathing"><label for="modal-task-bathing">Bathing</label></div>
+                                <div class="form-group-checkbox"><input type="checkbox" id="modal-task-grooming" name="tasks" value="Grooming"><label for="modal-task-grooming">Grooming</label></div>
+                                <div class="form-group-checkbox"><input type="checkbox" id="modal-task-meal-prep" name="tasks" value="Meal Prep"><label for="modal-task-meal-prep">Meal Prep</label></div>
+                                <div class="form-group-checkbox"><input type="checkbox" id="modal-task-med-reminders" name="tasks" value="Medication Reminders"><label for="modal-task-med-reminders">Medication Reminders</label></div>
+                                <div class="form-group-checkbox"><input type="checkbox" id="modal-task-housekeeping" name="tasks" value="Light Housekeeping"><label for="modal-task-housekeeping">Light Housekeeping</label></div>
+                                <div class="form-group-checkbox"><input type="checkbox" id="modal-task-companionship" name="tasks" value="Companionship"><label for="modal-task-companionship">Companionship</label></div>
+                                <div class="form-group-checkbox"><input type="checkbox" id="modal-task-transportation" name="tasks" value="Transportation"><label for="modal-task-transportation">Transportation</label></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="modal-activity-selection">Activity Performed</label>
+                                <select id="modal-activity-selection" required>
+                                    <option value="" disabled selected>Select an activity...</option>
+                                    <option>Crossword Puzzles</option>
+                                    <option>Word Searches</option>
+                                    <option>Sudoku</option>
+                                    <option>Reading Aloud</option>
+                                    <option>Memory Games</option>
+                                    <option>Board/Card Games</option>
+                                    <option>Short Walks</option>
+                                    <option>Chair Exercises</option>
+                                    <option>Crafting</option>
+                                    <option>Listening to Music</option>
+                                    <option>Movie Discussion</option>
+                                    <option>Gardening</option>
+                                    <option>Storytelling</option>
+                                    <option>Looking at Photo Albums</option>
+                                    <option>Phone/Video Calls</option>
+                                    <option>Journaling</option>
+                                    <option>Cooking/Baking Together</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Client Mood</label>
+                                <div class="mood-tracker">
+                                    <div class="form-group-radio"><input type="radio" id="modal-mood-happy" name="mood" value="Happy" required><label for="modal-mood-happy">😊 Happy</label></div>
+                                    <div class="form-group-radio"><input type="radio" id="modal-mood-neutral" name="mood" value="Neutral"><label for="modal-mood-neutral">😐 Neutral</label></div>
+                                    <div class="form-group-radio"><input type="radio" id="modal-mood-sad" name="mood" value="Sad"><label for="modal-mood-sad">😔 Sad</label></div>
+                                    <div class="form-group-radio"><input type="radio" id="modal-mood-concerned" name="mood" value="Concerned"><label for="modal-mood-concerned">😟 Concerned</label></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="modal-visit-notes">Visit Notes</label>
+                                <textarea id="modal-visit-notes" rows="4" placeholder="Enter any additional notes..."></textarea>
+                            </div>
+                            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                                <button type="button" id="modal-checklist-cancel" class="submit-button-secondary">Cancel</button>
+                                <button type="submit" class="submit-button">Save Visit</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            <section class="dashboard-section" data-view-section="dashboard">
+                <h2>Report an Incident</h2>
+                <form id="incident-report-form">
+                    <textarea id="incident-description" rows="4" placeholder="Describe the incident in detail..." required></textarea>
+                    <button type="submit" class="submit-button-secondary">Submit Incident Report</button>
+                </form>
+            </section>
+
+            <section class="dashboard-section hidden" data-view-section="history">
+                <h2>Visit History</h2>
+                <p>Visit history will appear here as soon as your shifts are logged.</p>
+            </section>
+
+            <section class="dashboard-section hidden" data-view-section="reports">
+                <h2>Reports</h2>
+                <p>Your personal performance reports will appear here.</p>
+            </section>
+
+            <section class="dashboard-section hidden" data-view-section="profile">
+                <h2>My Profile</h2>
+                <p>Your profile details are available here. Contact your supervisor to update credentials.</p>
+            </section>
+            </div>
+        </main>
+    </div>
+    <div id="notification-container"></div>
+
+    <!-- Chat Widget -->
+    <div id="chat-widget">
+        <button id="chat-widget-button">
+            <i class="fas fa-comments"></i>
+            <span id="chat-notification-dot" class="hidden"></span>
+        </button>
+        <div id="chat-window" class="hidden">
+            <div id="chat-header">
+                <h3>Live Chat</h3>
+                <button id="close-chat-button">&times;</button>
+            </div>
+            <div id="chat-body">
+                <div id="contact-list">
+                    <!-- Contacts will be populated by JS -->
+                </div>
+                <div id="conversation-view">
+                    <div id="message-list">
+                        <!-- Select a contact to view messages -->
+                    </div>
+                    <form id="message-form">
+                        <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off" disabled>
+                        <button type="submit" disabled><i class="fas fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/branding-loader.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/subscription.js"></script>
+    <script src="../js/staff.js"></script>
+    <script src="../js/chat.js"></script>
+    <script>
+    (function(){
+        const raw = localStorage.getItem('loggedInUser');
+        if(!raw){ location.href = '../index.html'; return; }
+        try{
+            const user = JSON.parse(raw);
+            if(!user){ location.href = '../index.html'; return; }
+            const role = user.role || user.userRole || user.roleName || '';
+            if(document.getElementById('user-name')){
+                document.getElementById('user-name').textContent = user.name || user.username || user.email || 'User';
+            }
+            if(document.getElementById('user-role')){
+                document.getElementById('user-role').textContent = role || '';
+            }
+            const map = { owner: 'owner-dashboard.html', supervisor: 'supervisor-dashboard.html', cna: 'staff-dashboard.html', rn: 'nurse-dashboard.html', therapist: 'therapist-dashboard.html', family: 'family-portal.html', agency_owner: 'agency-owner-dashboard.html' };
+            if(role !== 'cna'){
+                const target = map[role];
+                if(target) location.href = target; else location.href = '../index.html';
+                return;
+            }
+            const logoutBtn = document.getElementById('logout-button');
+            if(logoutBtn) logoutBtn.addEventListener('click', function(){ localStorage.removeItem('loggedInUser'); location.href = '../index.html'; });
+        }catch(e){ localStorage.removeItem('loggedInUser'); location.href = '../index.html'; }
+    })();
+    </script>
+
+    <!-- Dynamic Task Checklist System -->
+    <script>
+    (function() {
+        'use strict';
+        
+        // Get current user
+        const currentUser = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+        const userId = currentUser.id || currentUser.username || 'anonymous';
+        const today = new Date().toISOString().split('T')[0];
+        
+        // Storage keys
+        const TASKS_STORAGE_KEY = 'staffTaskChecklists';
+        const SCHEDULE_KEY = 'staffSchedules';
+        
+        // Default tasks (used if no schedule exists)
+        const defaultTasks = [
+            { id: 'bathing', name: 'Bathing', dueTime: null, required: true },
+            { id: 'grooming', name: 'Grooming', dueTime: null, required: true },
+            { id: 'meal-prep', name: 'Meal Prep', dueTime: '12:00', required: true },
+            { id: 'med-reminders', name: 'Medication Reminders', dueTime: '09:00', required: true },
+            { id: 'housekeeping', name: 'Light Housekeeping', dueTime: null, required: false },
+            { id: 'companionship', name: 'Companionship', dueTime: null, required: false },
+            { id: 'transportation', name: 'Transportation', dueTime: null, required: false }
+        ];
+        
+        // Get tasks from schedule if available
+        function getScheduledTasks() {
+            const schedules = JSON.parse(localStorage.getItem(SCHEDULE_KEY) || '[]');
+            const userSchedule = schedules.find(s => s.staffId === userId && s.date === today);
+            if (!userSchedule || !userSchedule.tasks || userSchedule.tasks.length === 0) return null;
+            
+            return {
+                clientName: userSchedule.clientName,
+                shiftStart: userSchedule.shiftStart,
+                shiftEnd: userSchedule.shiftEnd,
+                tasks: userSchedule.tasks.map((taskName, i) => ({
+                    id: `scheduled-${i}`,
+                    name: taskName,
+                    dueTime: userSchedule.shiftEnd || null,
+                    required: true,
+                    fromSchedule: true,
+                    clientName: userSchedule.clientName
+                }))
+            };
+        }
+        
+        // Get all task data from localStorage
+        function getAllTaskData() {
+            return JSON.parse(localStorage.getItem(TASKS_STORAGE_KEY) || '{}');
+        }
+        
+        // Get tasks for current user and date
+        function getUserTasks() {
+            const allData = getAllTaskData();
+            const userKey = `${userId}_${today}`;
+            if (!allData[userKey]) {
+                // Try to load from schedule first
+                const scheduledData = getScheduledTasks();
+                const tasksToUse = scheduledData ? scheduledData.tasks : defaultTasks;
+                
+                allData[userKey] = {
+                    userId: userId,
+                    date: today,
+                    shiftStart: scheduledData ? `${today}T${scheduledData.shiftStart}:00` : new Date().toISOString(),
+                    clientName: scheduledData ? scheduledData.clientName : null,
+                    fromSchedule: !!scheduledData,
+                    tasks: tasksToUse.map(t => ({
+                        ...t,
+                        completed: false,
+                        completedAt: null,
+                        notes: '',
+                        status: 'pending',
+                        showNotes: false
+                    }))
+                };
+                localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(allData));
+            }
+            return allData[userKey];
+        }
+        
+        // Save tasks
+        function saveTasks(userData) {
+            const allData = getAllTaskData();
+            const userKey = `${userId}_${today}`;
+            allData[userKey] = userData;
+            localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(allData));
+            showSaveIndicator('saving');
+            setTimeout(() => showSaveIndicator('saved'), 300);
+        }
+        
+        // Show save indicator
+        function showSaveIndicator(status) {
+            const indicator = document.getElementById('save-status');
+            if (!indicator) return;
+            if (status === 'saving') {
+                indicator.className = 'save-status-saving';
+                indicator.innerHTML = '<i class="fas fa-sync fa-spin"></i> Saving...';
+            } else {
+                indicator.className = 'save-status-saved';
+                indicator.innerHTML = '<i class="fas fa-check-circle"></i> Auto-saved';
+            }
+        }
+        
+        // Calculate task status
+        function calculateTaskStatus(task) {
+            if (task.completed) {
+                if (task.dueTime && task.completedAt) {
+                    const dueDate = new Date(`${today}T${task.dueTime}:00`);
+                    const completedDate = new Date(task.completedAt);
+                    return completedDate > dueDate ? 'late' : 'completed';
+                }
+                return 'completed';
+            }
+            // Check if past due
+            if (task.dueTime) {
+                const dueDate = new Date(`${today}T${task.dueTime}:00`);
+                const now = new Date();
+                if (now > dueDate) {
+                    return 'missed';
+                }
+            }
+            return 'pending';
+        }
+        
+        // Format timestamp
+        function formatTimestamp(isoString) {
+            if (!isoString) return '';
+            const date = new Date(isoString);
+            return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        }
+        
+        // Render tasks
+        function renderTasks() {
+            const userData = getUserTasks();
+            const container = document.getElementById('dynamic-task-list');
+            const progressFill = document.getElementById('task-progress-fill');
+            const progressText = document.getElementById('task-progress-text');
+            
+            if (!container) return;
+            
+            // Show schedule/client info
+            const scheduleInfo = document.getElementById('schedule-info');
+            const clientNameEl = document.getElementById('task-client-name');
+            const scheduleBadge = document.getElementById('schedule-badge');
+            
+            if (scheduleInfo) {
+                if (userData.clientName || userData.fromSchedule) {
+                    scheduleInfo.style.display = 'flex';
+                    if (clientNameEl && userData.clientName) {
+                        clientNameEl.textContent = userData.clientName;
+                        clientNameEl.parentElement.style.display = 'inline-flex';
+                    } else if (clientNameEl) {
+                        clientNameEl.parentElement.style.display = 'none';
+                    }
+                    if (scheduleBadge) {
+                        scheduleBadge.innerHTML = userData.fromSchedule ? 
+                            '<i class="fas fa-calendar-check"></i> From Schedule' : 
+                            '<i class="fas fa-edit"></i> Manual Entry';
+                        scheduleBadge.className = userData.fromSchedule ? 'schedule-badge' : 'schedule-badge manual-badge';
+                    }
+                } else {
+                    scheduleInfo.style.display = 'none';
+                }
+            }
+            
+            const completedCount = userData.tasks.filter(t => t.completed).length;
+            const totalCount = userData.tasks.length;
+            const progressPercent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
+            
+            if (progressFill) progressFill.style.width = `${progressPercent}%`;
+            if (progressText) progressText.textContent = `${completedCount} of ${totalCount} tasks completed`;
+            
+            container.innerHTML = userData.tasks.map((task, index) => {
+                const status = calculateTaskStatus(task);
+                const statusBadgeClass = `badge-${status}`;
+                const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+                const itemClass = `task-item ${status}`;
+                const fromScheduleIndicator = task.fromSchedule ? '<span class="task-status-badge" style="background:#28a745;color:#fff;font-size:0.65rem;">Scheduled</span>' : '';
+                
+                return `
+                    <div class="${itemClass}" data-task-index="${index}">
+                        <div class="task-header">
+                            <input type="checkbox" class="task-checkbox" 
+                                   id="task-cb-${index}" 
+                                   ${task.completed ? 'checked' : ''} 
+                                   data-index="${index}">
+                            <div class="task-content">
+                                <div class="task-name">
+                                    <label for="task-cb-${index}">${task.name}</label>
+                                    <span class="task-status-badge ${statusBadgeClass}">${statusLabel}</span>
+                                    ${task.required ? '<span class="task-status-badge" style="background:#007bff;">Required</span>' : ''}
+                                    ${fromScheduleIndicator}
+                                </div>
+                                <div class="task-meta">
+                                    ${task.completedAt ? `<span class="task-timestamp"><i class="fas fa-check"></i> Completed at ${formatTimestamp(task.completedAt)}</span>` : ''}
+                                    ${task.dueTime ? `<span class="task-due-time"><i class="fas fa-clock"></i> Due by ${task.dueTime}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="task-notes-section">
+                            <button type="button" class="task-notes-toggle" data-index="${index}">
+                                <i class="fas fa-${task.showNotes ? 'chevron-up' : 'chevron-down'}"></i>
+                                ${task.notes ? 'View/Edit Notes' : 'Add Notes'}
+                            </button>
+                            <div class="task-notes-area" style="display:${task.showNotes ? 'block' : 'none'};">
+                                <textarea class="task-notes-input" 
+                                          data-index="${index}" 
+                                          placeholder="Add notes for this task...">${task.notes || ''}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Attach event listeners
+            attachTaskListeners();
+        }
+        
+        // Attach event listeners to task elements
+        function attachTaskListeners() {
+            // Checkbox listeners
+            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const index = parseInt(this.dataset.index);
+                    const userData = getUserTasks();
+                    userData.tasks[index].completed = this.checked;
+                    userData.tasks[index].completedAt = this.checked ? new Date().toISOString() : null;
+                    userData.tasks[index].status = calculateTaskStatus(userData.tasks[index]);
+                    saveTasks(userData);
+                    renderTasks();
+                });
+            });
+            
+            // Notes toggle listeners
+            document.querySelectorAll('.task-notes-toggle').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.dataset.index);
+                    const userData = getUserTasks();
+                    userData.tasks[index].showNotes = !userData.tasks[index].showNotes;
+                    saveTasks(userData);
+                    renderTasks();
+                });
+            });
+            
+            // Notes input listeners (debounced auto-save)
+            document.querySelectorAll('.task-notes-input').forEach(textarea => {
+                let debounceTimer;
+                textarea.addEventListener('input', function() {
+                    const index = parseInt(this.dataset.index);
+                    const value = this.value;
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        const userData = getUserTasks();
+                        userData.tasks[index].notes = value;
+                        saveTasks(userData);
+                    }, 500);
+                });
+            });
+        }
+        
+        // Add custom task modal handling
+        function setupAddTaskModal() {
+            const addBtn = document.getElementById('add-custom-task-btn');
+            const modal = document.getElementById('add-task-modal');
+            const closeBtn = document.getElementById('add-task-modal-close');
+            const cancelBtn = document.getElementById('add-task-cancel');
+            const form = document.getElementById('add-task-form');
+            
+            if (!addBtn || !modal) return;
+            
+            addBtn.addEventListener('click', () => {
+                modal.style.display = 'flex';
+            });
+            
+            const closeModal = () => {
+                modal.style.display = 'none';
+                form.reset();
+            };
+            
+            if (closeBtn) closeBtn.addEventListener('click', closeModal);
+            if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+            
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+            
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const taskName = document.getElementById('custom-task-name').value.trim();
+                    const dueTime = document.getElementById('custom-task-due').value || null;
+                    
+                    if (!taskName) return;
+                    
+                    const userData = getUserTasks();
+                    const newTask = {
+                        id: `custom-${Date.now()}`,
+                        name: taskName,
+                        dueTime: dueTime,
+                        required: false,
+                        completed: false,
+                        completedAt: null,
+                        notes: '',
+                        status: 'pending',
+                        showNotes: false,
+                        isCustom: true
+                    };
+                    userData.tasks.push(newTask);
+                    saveTasks(userData);
+                    renderTasks();
+                    closeModal();
+                    
+                    if (typeof showNotification === 'function') {
+                        showNotification('Custom task added successfully!', 'success');
+                    }
+                });
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTasks();
+            setupAddTaskModal();
+            
+            // Update status periodically (check for missed tasks)
+            setInterval(() => {
+                const userData = getUserTasks();
+                let hasChanges = false;
+                userData.tasks.forEach(task => {
+                    const newStatus = calculateTaskStatus(task);
+                    if (task.status !== newStatus) {
+                        task.status = newStatus;
+                        hasChanges = true;
+                    }
+                });
+                if (hasChanges) {
+                    saveTasks(userData);
+                    renderTasks();
+                }
+            }, 60000); // Check every minute
+        });
+    })();
+    </script>
+    
+    <!-- Mobile Navigation -->
+    <script src="../js/mobile-nav.js"></script>
+    <script src="../js/mobile-utils.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        });
+    }
+    </script>
+</body>
+</html>

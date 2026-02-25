@@ -1,0 +1,763 @@
+/**
+ * Mobile Optimizations CSS
+ * Lightweight styles for mobile performance
+ */
+
+/* ==========================================
+   CRITICAL: Loading States (No Layout Shift)
+   ========================================== */
+
+.lazy-loading {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.lazy-loaded {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ==========================================
+   MOBILE: Base Optimizations
+   ========================================== */
+
+@media (max-width: 768px) {
+    /* Reduce animations for performance */
+    * {
+        animation-duration: 0.2s !important;
+        transition-duration: 0.15s !important;
+    }
+    
+    /* Disable hover effects on touch devices */
+    @media (hover: none) {
+        *:hover {
+            transition: none !important;
+        }
+    }
+    
+    /* Optimize font rendering */
+    body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeSpeed;
+    }
+    
+    /* Reduce paint operations */
+    .sidebar,
+    .main-content,
+    .dashboard-section {
+        will-change: auto;
+        contain: layout style;
+    }
+    
+    /* Optimize images */
+    img {
+        content-visibility: auto;
+        contain-intrinsic-size: 100px 100px;
+    }
+    
+    /* Reduce box shadows (expensive to render) */
+    .card,
+    .dashboard-section,
+    .modal-content {
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+    }
+    
+    /* Simplify borders */
+    .table,
+    .table th,
+    .table td {
+        border-width: 1px !important;
+    }
+}
+
+/* ==========================================
+   MOBILE: Touch Targets (44px minimum)
+   ========================================== */
+
+@media (max-width: 768px) {
+    button,
+    .btn,
+    a.nav-link,
+    .sidebar-nav a,
+    input[type="submit"],
+    input[type="button"],
+    .clickable {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 12px 16px;
+    }
+    
+    /* Table action buttons */
+    .actions button {
+        padding: 10px 14px;
+        margin: 2px;
+    }
+    
+    /* Form inputs */
+    input,
+    select,
+    textarea {
+        min-height: 44px;
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+}
+
+/* ==========================================
+   MOBILE: Reduced Data Tables
+   ========================================== */
+
+@media (max-width: 768px) {
+    /* Hide less important columns */
+    .table .hide-mobile,
+    .table th.hide-mobile,
+    .table td.hide-mobile {
+        display: none !important;
+    }
+    
+    /* Stack table on mobile */
+    .table-responsive-stack {
+        display: block;
+    }
+    
+    .table-responsive-stack thead {
+        display: none;
+    }
+    
+    .table-responsive-stack tbody,
+    .table-responsive-stack tr,
+    .table-responsive-stack td {
+        display: block;
+        width: 100%;
+    }
+    
+    .table-responsive-stack tr {
+        margin-bottom: 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px;
+        background: white;
+    }
+    
+    .table-responsive-stack td {
+        border: none;
+        padding: 5px 10px;
+        position: relative;
+        padding-left: 40%;
+    }
+    
+    .table-responsive-stack td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 10px;
+        width: 35%;
+        font-weight: 600;
+        color: #666;
+    }
+}
+
+/* ==========================================
+   MOBILE: Optimize Sidebar
+   ========================================== */
+
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        left: -280px;
+        width: 280px;
+        height: 100vh;
+        z-index: 1000;
+        transition: transform 0.25s ease-out;
+        will-change: transform;
+    }
+    
+    .sidebar.open {
+        transform: translateX(280px);
+    }
+    
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+        z-index: 999;
+    }
+    
+    .sidebar.open + .sidebar-overlay {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+    }
+    
+    /* Mobile menu toggle */
+    .mobile-menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border: none;
+        background: transparent;
+        font-size: 24px;
+        cursor: pointer;
+    }
+}
+
+/* ==========================================
+   MOBILE: Cards & Sections
+   ========================================== */
+
+@media (max-width: 768px) {
+    .dashboard-section {
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .card-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .stat-card {
+        padding: 15px;
+    }
+    
+    .stat-card h3 {
+        font-size: 24px;
+    }
+    
+    /* Reduce margins/padding */
+    h1 { font-size: 1.5rem; margin-bottom: 10px; }
+    h2 { font-size: 1.25rem; margin-bottom: 8px; }
+    h3 { font-size: 1.1rem; margin-bottom: 6px; }
+}
+
+/* ==========================================
+   MOBILE: Forms
+   ========================================== */
+
+@media (max-width: 768px) {
+    .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .form-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .form-row > * {
+        width: 100%;
+    }
+    
+    /* Full-width buttons */
+    .submit-button,
+    .btn-primary {
+        width: 100%;
+        padding: 14px 20px;
+    }
+}
+
+/* ==========================================
+   MOBILE: Modals
+   ========================================== */
+
+@media (max-width: 768px) {
+    .modal-content {
+        width: 95%;
+        max-width: none;
+        margin: 20px auto;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    
+    .modal {
+        align-items: flex-start;
+        padding-top: 5vh;
+    }
+}
+
+/* ==========================================
+   MOBILE: Chat Widget
+   ========================================== */
+
+@media (max-width: 768px) {
+    #chat-window {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        left: 0;
+        width: 100%;
+        height: 70vh;
+        max-height: 70vh;
+        border-radius: 16px 16px 0 0;
+    }
+    
+    #chat-widget-button {
+        width: 56px;
+        height: 56px;
+        bottom: 20px;
+        right: 20px;
+    }
+}
+
+/* ==========================================
+   OFFLINE INDICATOR
+   ========================================== */
+
+.offline-indicator {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: #ff9800;
+    color: white;
+    text-align: center;
+    padding: 8px;
+    font-size: 14px;
+    z-index: 9999;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+}
+
+.offline-indicator.show {
+    transform: translateY(0);
+}
+
+body.offline .offline-indicator {
+    transform: translateY(0);
+}
+
+/* ==========================================
+   SKELETON LOADING SCREENS
+   ========================================== */
+
+.skeleton {
+    background: #e0e0e0;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+}
+
+.skeleton::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: skeleton-loading 1.5s infinite;
+}
+
+@keyframes skeleton-loading {
+    100% { left: 100%; }
+}
+
+.skeleton-text {
+    height: 16px;
+    margin-bottom: 8px;
+}
+
+.skeleton-text.short {
+    width: 60%;
+}
+
+.skeleton-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.skeleton-card {
+    height: 100px;
+    border-radius: 8px;
+}
+
+/* ==========================================
+   PERFORMANCE: GPU Accelerated
+   ========================================== */
+
+.gpu-accelerated {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+}
+
+/* ==========================================
+   PERFORMANCE: Content Visibility
+   ========================================== */
+
+.content-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 500px;
+}
+
+/* Apply to long lists */
+.visit-log-item,
+.schedule-item,
+.client-item {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 60px;
+}
+
+/* ==========================================
+   PRINT: Lightweight
+   ========================================== */
+
+@media print {
+    .sidebar,
+    #chat-widget,
+    .no-print,
+    .mobile-menu-toggle,
+    .mobile-header,
+    .mobile-action-bar {
+        display: none !important;
+    }
+    
+    .main-content {
+        margin: 0;
+        width: 100%;
+        padding-top: 0 !important;
+    }
+    
+    * {
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+    }
+}
+
+/* ==========================================
+   MOBILE: Offline Indicator
+   ========================================== */
+
+.offline-indicator {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: #ff6b6b;
+    color: white;
+    text-align: center;
+    padding: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 10000;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+}
+
+.offline-indicator.show {
+    transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+    .offline-indicator.show ~ .mobile-header {
+        top: 36px;
+    }
+    
+    .offline-indicator.show ~ .mobile-header ~ .main-content {
+        padding-top: 106px;
+    }
+}
+
+/* ==========================================
+   MOBILE: Pull to Refresh
+   ========================================== */
+
+.pull-to-refresh {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100%);
+    background: var(--primary-color, #4a90e2);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 900;
+    transition: transform 0.3s ease;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.pull-to-refresh.visible {
+    transform: translateX(-50%) translateY(10px);
+}
+
+.pull-to-refresh i {
+    margin-right: 8px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+/* ==========================================
+   MOBILE: Bottom Navigation
+   ========================================== */
+
+@media (max-width: 768px) {
+    .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-around;
+        padding: 8px 0;
+        z-index: 1000;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .bottom-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 8px 12px;
+        color: #666;
+        text-decoration: none;
+        font-size: 10px;
+        min-width: 60px;
+    }
+    
+    .bottom-nav-item i {
+        font-size: 20px;
+        margin-bottom: 4px;
+    }
+    
+    .bottom-nav-item.active {
+        color: #4a90e2;
+    }
+    
+    /* Add padding to main content when bottom nav exists */
+    body.has-bottom-nav .main-content {
+        padding-bottom: 80px;
+    }
+}
+
+/* ==========================================
+   MOBILE: Floating Action Button
+   ========================================== */
+
+@media (max-width: 768px) {
+    .fab {
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: #4a90e2;
+        color: white;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(74, 144, 226, 0.4);
+        z-index: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .fab:active {
+        transform: scale(0.95);
+        box-shadow: 0 2px 8px rgba(74, 144, 226, 0.4);
+    }
+    
+    body:not(.has-bottom-nav) .fab {
+        bottom: 20px;
+    }
+}
+
+/* ==========================================
+   MOBILE: Quick Actions Sheet
+   ========================================== */
+
+@media (max-width: 768px) {
+    .action-sheet {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        border-radius: 16px 16px 0 0;
+        padding: 20px;
+        z-index: 1100;
+        transform: translateY(100%);
+        transition: transform 0.3s ease;
+        box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+    }
+    
+    .action-sheet.open {
+        transform: translateY(0);
+    }
+    
+    .action-sheet-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .action-sheet-title {
+        font-size: 18px;
+        font-weight: 600;
+    }
+    
+    .action-sheet-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #666;
+        cursor: pointer;
+    }
+    
+    .action-sheet-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 10px;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+    }
+    
+    .action-sheet-item:last-child {
+        border-bottom: none;
+    }
+    
+    .action-sheet-item i {
+        width: 24px;
+        margin-right: 15px;
+        color: #4a90e2;
+    }
+    
+    .action-sheet-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1099;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s, visibility 0.3s;
+    }
+    
+    .action-sheet-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+/* ==========================================
+   MOBILE: Swipe Cards
+   ========================================== */
+
+@media (max-width: 768px) {
+    .swipe-card {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .swipe-card-content {
+        position: relative;
+        background: white;
+        z-index: 1;
+        transition: transform 0.2s ease;
+    }
+    
+    .swipe-card-actions {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+    }
+    
+    .swipe-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 70px;
+        height: 100%;
+        color: white;
+    }
+    
+    .swipe-action.delete {
+        background: #ff6b6b;
+    }
+    
+    .swipe-action.edit {
+        background: #ffa502;
+    }
+    
+    .swipe-action.complete {
+        background: #2ed573;
+    }
+}
+
+/* ==========================================
+   MOBILE: Toast Notifications
+   ========================================== */
+
+.toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #333;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 10000;
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    max-width: 90%;
+    text-align: center;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+.toast.success {
+    background: #2ed573;
+}
+
+.toast.error {
+    background: #ff6b6b;
+}
+
+.toast.warning {
+    background: #ffa502;
+}

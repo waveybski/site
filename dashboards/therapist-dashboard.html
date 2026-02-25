@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Therapist Dashboard - Legacy Home Care</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2f6f6d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="CareDash">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+    
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/mobile-optimizations.css">
+    <style>
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+        .sidebar {
+            background-color: #333;
+            color: white;
+            padding: 0;
+            overflow-y: auto;
+        }
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #555;
+            text-align: center;
+        }
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 16px;
+        }
+        .sidebar-menu {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .sidebar-menu li {
+            margin: 0;
+        }
+        .sidebar-menu a {
+            display: block;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background-color: #555;
+            border-left-color: #9c27b0;
+        }
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+        }
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .user-info {
+            text-align: right;
+        }
+        .user-name {
+            font-weight: bold;
+            color: #333;
+        }
+        .user-role {
+            font-size: 12px;
+            color: #999;
+        }
+        .role-badge {
+            display: inline-block;
+            background-color: #9c27b0;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+        .logout-btn {
+            margin-top: 8px;
+            padding: 8px 15px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+        .content-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+        .section-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #333;
+        }
+        .btn-add {
+            padding: 10px 20px;
+            background-color: #9c27b0;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .btn-add:hover {
+            background-color: #7b1fa2;
+        }
+        .alert-box {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        table th {
+            background-color: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+            font-size: 12px;
+        }
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        table tr:hover {
+            background-color: #f9f9f9;
+        }
+        .btn-action {
+            padding: 5px 10px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .btn-action.view {
+            background-color: #9c27b0;
+            color: white;
+        }
+        .btn-action.complete {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-action:hover {
+            opacity: 0.8;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .progress-bar {
+            background-color: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        .progress-fill {
+            background-color: #9c27b0;
+            height: 100%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏥 Therapist</h2>
+                <p style="font-size: 12px; margin: 10px 0 0 0;">Portal</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" onclick="showTab('tasks')" class="tab-btn active" data-tab="tasks">✓ Tasks</a></li>
+                <li><a href="#" onclick="showTab('therapy')" class="tab-btn" data-tab="therapy">📝 Therapy Notes</a></li>
+                <li><a href="#" onclick="showTab('incidents')" class="tab-btn" data-tab="incidents">⚠️ Incidents</a></li>
+                <li><a href="../login.html" style="border-top: 1px solid #555; margin-top: 20px; color: #ff6b6b;">🚪 Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Header -->
+            <div class="dashboard-header">
+                <div>
+                    <h1>Therapist Dashboard</h1>
+                    <span class="role-badge">🏥 PT / OT / Speech Therapist</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="user-name-display">—</div>
+                    <div class="user-role">Therapist / Specialist</div>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <!-- Tasks Tab -->
+            <div id="tasks-tab" class="tab-content">
+                <div class="content-section">
+                    <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <h2>Assigned Therapy Tasks</h2>
+                            <div id="therapist-schedule-info" style="margin-top:5px;"></div>
+                        </div>
+                        <span id="therapist-save-status" style="font-size:0.85rem;color:#28a745;"></span>
+                    </div>
+                    <div id="therapist-task-progress" style="margin:15px 0;height:24px;background:#e9ecef;border-radius:12px;overflow:hidden;position:relative;">
+                        <div id="therapist-progress-fill" style="height:100%;background:linear-gradient(90deg,#9c27b0,#e040fb);width:0%;transition:width 0.3s;"></div>
+                        <span id="therapist-progress-text" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:0.8rem;font-weight:600;">0 of 0 tasks</span>
+                    </div>
+                    <div id="tasks-content">
+                        <div class="empty-state">Loading tasks...</div>
+                    </div>
+                    <button onclick="addTherapistTask()" class="btn-add" style="margin-top:15px;">➕ Add Task</button>
+                </div>
+            </div>
+
+            <!-- Therapy Notes Tab -->
+            <div id="therapy-tab" class="tab-content" style="display: none;">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>Therapy Notes & Treatment Plans</h2>
+                        <button class="btn-add" onclick="addTherapyNote()">📝 Add Therapy Note</button>
+                    </div>
+                    <div id="therapy-content">
+                        <div class="alert-box">
+                            <strong>ℹ️ Getting Started</strong>
+                            <p style="margin: 5px 0 0 0; font-size: 12px;">
+                                Document therapy sessions, progress, and treatment plan updates. Notes are securely stored and accessible to authorized care team members.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Incidents Tab -->
+            <div id="incidents-tab" class="tab-content" style="display: none;">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>Incidents During Therapy</h2>
+                        <button class="btn-add" onclick="reportIncident()">⚠️ Report Incident</button>
+                    </div>
+                    <div id="incidents-content">
+                        <div class="empty-state">No incidents reported</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/roles.js"></script>
+    <script>
+        // Check authentication
+        const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+        
+        if (!loggedInUser || loggedInUser.role.toLowerCase() !== 'therapist') {
+            window.location.href = '../login.html';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const data = window.getSampleData();
+            const role = window.legacyHomeCare.roles.getRole(loggedInUser.role);
+
+            // Update header
+            document.getElementById('user-name-display').textContent = loggedInUser.name || loggedInUser.username;
+
+            // Apply role-based UI
+            window.legacyHomeCare.roles.applyRoleBasedUI(loggedInUser.role, 3); // Assume Enterprise tier
+
+            // Log initial action
+            window.legacyHomeCare.roles.logAction(loggedInUser.id, loggedInUser.role, 'dashboard_access', {
+                timestamp: new Date().toISOString()
+            });
+        });
+
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Remove active from buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            const tabId = tabName + '-tab';
+            const tabElement = document.getElementById(tabId);
+            if (tabElement) {
+                tabElement.style.display = 'block';
+            }
+
+            // Mark button as active
+            const button = document.querySelector(`[data-tab="${tabName}"]`);
+            if (button) {
+                button.classList.add('active');
+            }
+        }
+
+        function addTherapyNote() {
+            const clientName = prompt('Client name:');
+            if (!clientName) return;
+
+            const note = prompt('Therapy note:');
+            if (!note) return;
+
+            window.legacyHomeCare.roles.logAction(loggedInUser.id, loggedInUser.role, 'therapy_note_added', {
+                client: clientName,
+                note: note
+            });
+
+            alert('Therapy note added and logged');
+        }
+
+        function reportIncident() {
+            const description = prompt('Describe the incident:');
+            if (!description) return;
+
+            const severity = prompt('Severity level (Low/Medium/High):');
+            if (!severity) return;
+
+            window.legacyHomeCare.roles.logAction(loggedInUser.id, loggedInUser.role, 'incident_reported', {
+                description: description,
+                severity: severity
+            });
+
+            alert('Incident reported');
+        }
+
+        function logout() {
+            window.legacyHomeCare.roles.logAction(loggedInUser.id, loggedInUser.role, 'logout', {});
+            localStorage.removeItem('loggedInUser');
+            window.location.href = '../login.html';
+        }
+
+        // ========== TASK CHECKLIST SYSTEM ==========
+        const TASKS_KEY = 'staffTaskChecklists';
+        const SCHEDULE_KEY = 'staffSchedules';
+        const therapistId = loggedInUser.id || loggedInUser.username || 'therapist';
+        const today = new Date().toISOString().split('T')[0];
+
+        const defaultTherapistTasks = [
+            { id: 'patient-eval', name: 'Patient Evaluation', required: true },
+            { id: 'therapy-session', name: 'Therapy Session', required: true },
+            { id: 'progress-notes', name: 'Progress Notes', required: true },
+            { id: 'exercise-plan', name: 'Exercise Plan Update', required: false },
+            { id: 'family-consultation', name: 'Family Consultation', required: false }
+        ];
+
+        function getScheduledTherapistTasks() {
+            const schedules = JSON.parse(localStorage.getItem(SCHEDULE_KEY) || '[]');
+            const userSchedule = schedules.find(s => s.staffId === therapistId && s.date === today);
+            if (!userSchedule || !userSchedule.tasks || userSchedule.tasks.length === 0) return null;
+            return {
+                clientName: userSchedule.clientName,
+                shiftStart: userSchedule.shiftStart,
+                shiftEnd: userSchedule.shiftEnd,
+                tasks: userSchedule.tasks.map((name, i) => ({
+                    id: `sched-${i}`,
+                    name: name,
+                    required: true,
+                    fromSchedule: true
+                }))
+            };
+        }
+
+        function getTherapistTasks() {
+            const allData = JSON.parse(localStorage.getItem(TASKS_KEY) || '{}');
+            const userKey = `${therapistId}_${today}`;
+            if (!allData[userKey]) {
+                const scheduled = getScheduledTherapistTasks();
+                const tasksToUse = scheduled ? scheduled.tasks : defaultTherapistTasks;
+                allData[userKey] = {
+                    userId: therapistId,
+                    date: today,
+                    clientName: scheduled ? scheduled.clientName : null,
+                    fromSchedule: !!scheduled,
+                    tasks: tasksToUse.map(t => ({
+                        ...t,
+                        completed: false,
+                        completedAt: null,
+                        notes: ''
+                    }))
+                };
+                localStorage.setItem(TASKS_KEY, JSON.stringify(allData));
+            }
+            return allData[userKey];
+        }
+
+        function saveTherapistTasks(userData) {
+            const allData = JSON.parse(localStorage.getItem(TASKS_KEY) || '{}');
+            allData[`${therapistId}_${today}`] = userData;
+            localStorage.setItem(TASKS_KEY, JSON.stringify(allData));
+            const el = document.getElementById('therapist-save-status');
+            if (el) { el.innerHTML = '✓ Saved'; setTimeout(() => el.innerHTML = '', 1500); }
+        }
+
+        function renderTherapistTasks() {
+            const userData = getTherapistTasks();
+            const container = document.getElementById('tasks-content');
+            const progressFill = document.getElementById('therapist-progress-fill');
+            const progressText = document.getElementById('therapist-progress-text');
+            const schedInfo = document.getElementById('therapist-schedule-info');
+            
+            if (!container) return;
+
+            if (schedInfo) {
+                if (userData.clientName) {
+                    schedInfo.innerHTML = `<span style="background:#f3e5f5;color:#7b1fa2;padding:4px 10px;border-radius:12px;font-size:0.85rem;">\ud83d\udc64 ${userData.clientName}</span> <span style="background:${userData.fromSchedule ? '#d4edda' : '#fff3cd'};color:${userData.fromSchedule ? '#155724' : '#856404'};padding:4px 10px;border-radius:12px;font-size:0.85rem;">${userData.fromSchedule ? '\ud83d\udcc5 Scheduled' : '\u270f\ufe0f Manual'}</span>`;
+                } else {
+                    schedInfo.innerHTML = '';
+                }
+            }
+
+            const completed = userData.tasks.filter(t => t.completed).length;
+            const total = userData.tasks.length;
+            const pct = total > 0 ? (completed / total) * 100 : 0;
+            if (progressFill) progressFill.style.width = `${pct}%`;
+            if (progressText) progressText.textContent = `${completed} of ${total} tasks`;
+
+            if (total === 0) {
+                container.innerHTML = '<div class="empty-state">No tasks assigned for today</div>';
+                return;
+            }
+
+            container.innerHTML = userData.tasks.map((task, i) => `
+                <div style="background:#fff;border:1px solid ${task.completed ? '#9c27b0' : '#e0e0e0'};border-radius:8px;padding:12px;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px;">
+                    <input type="checkbox" id="therapist-task-${i}" data-index="${i}" ${task.completed ? 'checked' : ''} style="width:20px;height:20px;margin-top:2px;cursor:pointer;accent-color:#9c27b0;">
+                    <div style="flex:1;">
+                        <label for="therapist-task-${i}" style="font-weight:500;cursor:pointer;">${task.name}</label>
+                        ${task.required ? '<span style="background:#9c27b0;color:#fff;padding:2px 6px;border-radius:8px;font-size:0.7rem;margin-left:6px;">Required</span>' : ''}
+                        ${task.fromSchedule ? '<span style="background:#28a745;color:#fff;padding:2px 6px;border-radius:8px;font-size:0.7rem;margin-left:4px;">Scheduled</span>' : ''}
+                        ${task.completedAt ? `<div style="font-size:0.8rem;color:#9c27b0;margin-top:4px;">\u2713 Completed at ${new Date(task.completedAt).toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit'})}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', function() {
+                    const idx = parseInt(this.dataset.index);
+                    const data = getTherapistTasks();
+                    data.tasks[idx].completed = this.checked;
+                    data.tasks[idx].completedAt = this.checked ? new Date().toISOString() : null;
+                    saveTherapistTasks(data);
+                    renderTherapistTasks();
+                });
+            });
+        }
+
+        function addTherapistTask() {
+            const name = prompt('Enter task name:');
+            if (!name || !name.trim()) return;
+            const data = getTherapistTasks();
+            data.tasks.push({
+                id: `custom-${Date.now()}`,
+                name: name.trim(),
+                required: false,
+                completed: false,
+                completedAt: null,
+                notes: '',
+                isCustom: true
+            });
+            saveTherapistTasks(data);
+            renderTherapistTasks();
+        }
+
+        document.addEventListener('DOMContentLoaded', renderTherapistTasks);
+    </script>
+    
+    <!-- Mobile Navigation -->
+    <script src="../js/mobile-nav.js"></script>
+    <script src="../js/mobile-utils.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        });
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agency Owner Registration - Legacy Home Care</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2f6f6d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .register-container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .register-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .register-header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .register-header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .form-section {
+            margin-bottom: 25px;
+        }
+        .form-section h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+        .plan-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .plan-card {
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .plan-card:hover {
+            border-color: #4CAF50;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
+        }
+        .plan-card.selected {
+            border-color: #4CAF50;
+            background-color: #f1f8f6;
+        }
+        .plan-card input[type="radio"] {
+            display: none;
+        }
+        .plan-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .plan-price {
+            font-size: 18px;
+            color: #4CAF50;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .plan-description {
+            font-size: 12px;
+            color: #666;
+        }
+        .plan-features {
+            font-size: 11px;
+            color: #888;
+            margin-top: 8px;
+            text-align: left;
+        }
+        .plan-features li {
+            list-style: none;
+            padding: 2px 0;
+        }
+        .error-message {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .success-message {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+        .btn-primary:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background-color: #ddd;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background-color: #bbb;
+        }
+        .terms {
+            font-size: 12px;
+            color: #666;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .terms input {
+            width: auto;
+            margin-right: 5px;
+        }
+        .terms label {
+            display: inline;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-header">
+            <h1>Become an Agency Owner</h1>
+            <p>Sign up to get started with Legacy Home Care</p>
+        </div>
+
+        <div id="error-message" class="error-message"></div>
+        <div id="success-message" class="success-message"></div>
+
+        <form id="register-form">
+            <!-- Agency Information -->
+            <div class="form-section">
+                <h3>Agency Information</h3>
+                <div class="form-group">
+                    <label for="agency-name">Agency Name *</label>
+                    <input type="text" id="agency-name" name="agencyName" required placeholder="e.g., Sunrise Care Services">
+                </div>
+            </div>
+
+            <!-- Owner Information -->
+            <div class="form-section">
+                <h3>Owner Information</h3>
+                <div class="form-group">
+                    <label for="owner-name">Full Name *</label>
+                    <input type="text" id="owner-name" name="ownerName" required placeholder="e.g., Sarah Johnson">
+                </div>
+                <div class="form-group">
+                    <label for="owner-email">Email Address *</label>
+                    <input type="email" id="owner-email" name="ownerEmail" required placeholder="e.g., sarah@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="owner-phone">Phone Number</label>
+                    <input type="tel" id="owner-phone" name="ownerPhone" placeholder="(555) 123-4567">
+                </div>
+            </div>
+
+            <!-- Subscription Plan Selection -->
+            <div class="form-section">
+                <h3>Choose Your Plan</h3>
+                <div class="plan-options">
+                    <label class="plan-card">
+                        <input type="radio" name="plan" value="basic" required>
+                        <div class="plan-name">Basic</div>
+                        <div class="plan-price">$100<span style="font-size:12px">/mo</span></div>
+                        <div class="plan-description">Perfect for small agencies</div>
+                        <ul class="plan-features">
+                            <li>✓ Max 10 Staff</li>
+                            <li>✓ Schedules & Visits</li>
+                            <li>✓ Basic Reports</li>
+                        </ul>
+                    </label>
+                    <label class="plan-card">
+                        <input type="radio" name="plan" value="pro" required>
+                        <div class="plan-name">Pro</div>
+                        <div class="plan-price">$200<span style="font-size:12px">/mo</span></div>
+                        <div class="plan-description">For growing agencies</div>
+                        <ul class="plan-features">
+                            <li>✓ Max 50 Staff</li>
+                            <li>✓ All Basic Features</li>
+                            <li>✓ Notifications</li>
+                            <li>✓ Incident Logging</li>
+                        </ul>
+                    </label>
+                    <label class="plan-card">
+                        <input type="radio" name="plan" value="enterprise" required>
+                        <div class="plan-name">Enterprise</div>
+                        <div class="plan-price">$300<span style="font-size:12px">/mo</span></div>
+                        <div class="plan-description">For large organizations</div>
+                        <ul class="plan-features">
+                            <li>✓ Unlimited Staff</li>
+                            <li>✓ All Pro Features</li>
+                            <li>✓ GPS Tracking</li>
+                            <li>✓ White-Label Branding</li>
+                        </ul>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Terms & Conditions -->
+            <div class="terms">
+                <input type="checkbox" id="terms" name="terms" required>
+                <label for="terms">I agree to the Terms of Service and Privacy Policy</label>
+            </div>
+
+            <!-- Buttons -->
+            <div class="button-group">
+                <button type="button" class="btn-secondary" onclick="window.location.href='/login.html'">Back to Login</button>
+                <button type="submit" id="register-btn" class="btn-primary">Continue to Payment</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        // Update plan card styling on radio change
+        document.querySelectorAll('input[name="plan"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.querySelectorAll('.plan-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                this.closest('.plan-card').classList.add('selected');
+            });
+        });
+
+        // Handle form submission
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const agencyName = document.getElementById('agency-name').value.trim();
+            const ownerName = document.getElementById('owner-name').value.trim();
+            const ownerEmail = document.getElementById('owner-email').value.trim();
+            const ownerPhone = document.getElementById('owner-phone').value.trim();
+            const plan = document.querySelector('input[name="plan"]:checked').value;
+            const terms = document.getElementById('terms').checked;
+
+            if (!terms) {
+                showError('You must agree to the terms and conditions.');
+                return;
+            }
+
+            // Check if email already exists (frontend check)
+            const data = window.getSampleData();
+            if (data.users.find(u => u.email === ownerEmail)) {
+                showError('An account with this email already exists.');
+                return;
+            }
+
+            // Disable button during submission
+            const registerBtn = document.getElementById('register-btn');
+            registerBtn.disabled = true;
+            registerBtn.innerHTML = 'Processing...';
+
+            try {
+                // Create checkout session
+                const response = await fetch('/api/create-checkout-session', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        agencyName,
+                        ownerName,
+                        ownerEmail,
+                        ownerPhone,
+                        plan
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    showError(result.error || 'Failed to create checkout session');
+                    registerBtn.disabled = false;
+                    registerBtn.innerHTML = 'Continue to Payment';
+                    return;
+                }
+
+                // Redirect to checkout
+                window.location.href = result.redirectUrl;
+            } catch (error) {
+                console.error('Error:', error);
+                showError('An error occurred. Please try again.');
+                registerBtn.disabled = false;
+                registerBtn.innerHTML = 'Continue to Payment';
+            }
+        });
+
+        function showError(msg) {
+            const el = document.getElementById('error-message');
+            el.textContent = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 5000);
+        }
+    </script>
+</body>
+</html>

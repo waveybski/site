@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Legacy Home Care</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2f6f6d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background-color: #f5f5f5;
+        }
+        .checkout-container {
+            max-width: 700px;
+            margin: 40px auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .checkout-form, .checkout-summary {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .checkout-form h2, .checkout-summary h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+            color: #333;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        .card-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #f0f0f0;
+        }
+        .card-section h3 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .card-mock {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            background: linear-gradient(135deg, #1F5B8C 0%, #2d7ca4 100%);
+            color: white;
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+        }
+        .card-number {
+            font-size: 20px;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+        .card-input-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+        }
+        .error-message {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        .summary-item.total {
+            border-top: 2px solid #f0f0f0;
+            padding-top: 10px;
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .plan-name {
+            font-weight: bold;
+            color: #333;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background-color: #45a049;
+        }
+        .btn-primary:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background-color: #ddd;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background-color: #bbb;
+        }
+        .info-box {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: #1565c0;
+            border-radius: 2px;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @media (max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="checkout-container">
+        <!-- Checkout Form -->
+        <div class="checkout-form">
+            <h2>Payment Details</h2>
+            
+            <div id="error-message" class="error-message"></div>
+
+            <div class="info-box">
+                🔒 This is a demo checkout. No real payment will be processed.
+            </div>
+
+            <form id="checkout-form">
+                <!-- Cardholder Name -->
+                <div class="form-group">
+                    <label for="cardholder">Cardholder Name</label>
+                    <input type="text" id="cardholder" value="Demo User" readonly style="background-color: #f5f5f5;">
+                </div>
+
+                <!-- Card Number -->
+                <div class="form-group">
+                    <label for="card-number">Card Number</label>
+                    <input type="text" id="card-number" placeholder="4242 4242 4242 4242" maxlength="19" value="4242 4242 4242 4242">
+                </div>
+
+                <!-- Expiry & CVC Row -->
+                <div class="card-input-row">
+                    <div class="form-group">
+                        <label for="expiry">Expiry Date</label>
+                        <input type="text" id="expiry" placeholder="MM/YY" maxlength="5" value="12/25">
+                    </div>
+                    <div class="form-group">
+                        <label for="cvc">CVC</label>
+                        <input type="text" id="cvc" placeholder="123" maxlength="3" value="123">
+                    </div>
+                </div>
+
+                <div class="card-section">
+                    <h3>Billing Address</h3>
+                    <div class="form-group">
+                        <label for="address">Street Address</label>
+                        <input type="text" id="address" value="123 Demo Street">
+                    </div>
+                    <div class="card-input-row">
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" id="city" value="Demo City">
+                        </div>
+                        <div class="form-group">
+                            <label for="zip">ZIP Code</label>
+                            <input type="text" id="zip" value="12345">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn-secondary" onclick="window.history.back()">Back</button>
+                    <button type="submit" id="pay-btn" class="btn-primary">Complete Payment</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Checkout Summary -->
+        <div class="checkout-summary">
+            <h2>Order Summary</h2>
+            
+            <div id="summary-content">
+                <div class="summary-item">
+                    <span>Loading order details...</span>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                <p style="font-size: 12px; color: #999;">Powered by Demo Stripe</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get session ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionId = urlParams.get('session_id');
+
+        if (!sessionId) {
+            document.getElementById('error-message').textContent = 'Invalid session. Please try again.';
+            document.getElementById('error-message').style.display = 'block';
+        }
+
+        // Fetch checkout details
+        fetch(`/api/checkout/success/${sessionId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                // Map plan to price
+                const planPrices = {
+                    'basic': 100,
+                    'pro': 200,
+                    'enterprise': 300
+                };
+
+                const price = planPrices[data.plan] || 0;
+
+                // Update summary
+                document.getElementById('summary-content').innerHTML = `
+                    <div class="summary-item">
+                        <span class="plan-name">${data.agencyName}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>${data.plan.charAt(0).toUpperCase() + data.plan.slice(1)} Plan</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Monthly Subscription</span>
+                        <span>$${price.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Setup Fee</span>
+                        <span>$0.00</span>
+                    </div>
+                    <div class="summary-item total">
+                        <span>Total Today</span>
+                        <span>$${price.toFixed(2)}</span>
+                    </div>
+                    <p style="font-size: 12px; color: #999; margin-top: 15px;">
+                        Then $${price.toFixed(2)}/month. Cancel anytime.
+                    </p>
+                `;
+
+                // Store for form submission
+                window.checkoutData = {
+                    sessionId,
+                    agencyName: data.agencyName,
+                    plan: data.plan,
+                    amount: price * 100 // cents
+                };
+            })
+            .catch(err => {
+                console.error(err);
+                showError('Failed to load checkout details');
+            });
+
+        // Handle form submission
+        document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const payBtn = document.getElementById('pay-btn');
+            payBtn.disabled = true;
+            payBtn.innerHTML = '<span class="loading-spinner"></span>Processing...';
+
+            try {
+                // Simulate payment processing delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                // Call webhook to create account
+                const webhookRes = await fetch('/api/stripe/webhook', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: window.checkoutData.sessionId })
+                });
+
+                const webhookData = await webhookRes.json();
+
+                if (!webhookRes.ok) {
+                    throw new Error(webhookData.error || 'Payment processing failed');
+                }
+
+                // Success! Redirect to success page
+                window.location.href = `/signup-success.html?session_id=${window.checkoutData.sessionId}`;
+            } catch (error) {
+                console.error('Payment error:', error);
+                showError(error.message || 'Payment failed. Please try again.');
+                payBtn.disabled = false;
+                payBtn.innerHTML = 'Complete Payment';
+            }
+        });
+
+        function showError(msg) {
+            const el = document.getElementById('error-message');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        // Format card number input
+        document.getElementById('card-number').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            let formattedValue = '';
+            for (let i = 0; i < value.length; i++) {
+                if (i > 0 && i % 4 === 0) {
+                    formattedValue += ' ';
+                }
+                formattedValue += value[i];
+            }
+            e.target.value = formattedValue;
+        });
+
+        // Format expiry input
+        document.getElementById('expiry').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+    </script>
+</body>
+</html>

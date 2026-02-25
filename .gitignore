@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment files (NEVER commit these!)
+.env
+.env.local
+.env.production
+.env.*.local
+
+# SSL certificates
+*.pem
+*.key
+*.crt
+*.cert
+ssl/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Encryption keys
+*.key
+encryption-keys/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Uploads (may contain sensitive data)
+uploads/
+!uploads/.gitkeep
+
+# Build outputs
+dist/
+build/
+
+# Test coverage
+coverage/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Backup files
+*.bak
+*.backup

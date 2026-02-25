@@ -1,0 +1,54 @@
+{
+  "name": "Legacy Home Care Dashboard",
+  "short_name": "CareDash",
+  "description": "Multi-tenant home care management system for agencies, supervisors, staff, and families",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f3ee",
+  "theme_color": "#2f6f6d",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Staff Dashboard",
+      "short_name": "Staff",
+      "url": "/dashboards/staff-dashboard.html",
+      "icons": [{ "src": "/assets/icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Supervisor Dashboard",
+      "short_name": "Supervisor",
+      "url": "/dashboards/supervisor-dashboard.html",
+      "icons": [{ "src": "/assets/icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Family Portal",
+      "short_name": "Family",
+      "url": "/dashboards/family-portal.html",
+      "icons": [{ "src": "/assets/icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml" }]
+    }
+  ],
+  "categories": ["medical", "health", "productivity", "business"],
+  "lang": "en-US",
+  "dir": "ltr"
+}

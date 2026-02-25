@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supervisor Dashboard - Legacy Home Care</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2f6f6d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="CareDash">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/chat.css">
+    <link rel="stylesheet" href="../css/mobile-optimizations.css">
+    <style>
+        /* Task Monitor Styles */
+        .task-monitor-section {
+            display: none;
+        }
+        .task-monitor-section.active {
+            display: block;
+        }
+        .task-monitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .task-monitor-filters {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .task-monitor-filters select {
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-size: 0.9rem;
+        }
+        .refresh-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .refresh-btn:hover {
+            background: #0056b3;
+        }
+        .staff-task-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1rem;
+        }
+        .staff-task-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .staff-task-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #eee;
+        }
+        .staff-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .staff-status {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        .status-online {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .task-progress-mini {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        .task-progress-mini .fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.3s ease;
+        }
+        .task-summary-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.75rem;
+        }
+        .mini-task-list {
+            font-size: 0.85rem;
+        }
+        .mini-task-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        .mini-task-item:last-child {
+            border-bottom: none;
+        }
+        .mini-task-icon {
+            width: 18px;
+            text-align: center;
+        }
+        .mini-task-icon.completed {
+            color: #28a745;
+        }
+        .mini-task-icon.pending {
+            color: #6c757d;
+        }
+        .mini-task-icon.late {
+            color: #ffc107;
+        }
+        .mini-task-icon.missed {
+            color: #dc3545;
+        }
+        .mini-task-name {
+            flex: 1;
+        }
+        .mini-task-time {
+            color: #999;
+            font-size: 0.75rem;
+        }
+        .last-updated {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 0.5rem;
+            text-align: right;
+        }
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .analytics-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.25rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .analytics-card.green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .analytics-card.orange {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .analytics-card.blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        .analytics-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .analytics-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        @media (max-width: 768px) {
+            .staff-task-cards {
+                grid-template-columns: 1fr;
+            }
+            .task-monitor-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .analytics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.svg" alt="Legacy Home Care" class="logo-img" />
+                <h3>Legacy Home Care</h3>
+            </div>
+            <nav>
+                <ul class="sidebar-nav">
+                    <li><a href="#" data-view="dashboard">Dashboard</a></li>
+                    <li><a href="#" class="active" data-view="tasks">Task Monitor</a></li>
+                    <li><a href="#" data-view="staff">Staff</a></li>
+                    <li><a href="schedule-manager.html">📅 Schedule Manager</a></li>
+                    <li><a href="#" data-view="logs">Visit Logs</a></li>
+                    <li><a href="#" data-view="clients">Clients</a></li>
+                    <li><a href="#" data-view="reports">Reports</a></li>
+                    <li><a href="shift-summary-generator.html">📋 Shift Summary</a></li>
+                    <li><a href="#" data-view="gps">GPS</a></li>
+                    <li><a href="#" data-view="settings">Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 id="view-title">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        Welcome, <span id="loggedInUser"></span>
+                    </div>
+                    <button id="logout-button" class="logout-button">Logout</button>
+                </div>
+            </header>
+            <div id="view-content">
+                <section class="dashboard-section">
+                    <h2>Schedule Approval</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Staff</th>
+                                    <th>Client</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="schedule-approval-table-body">
+                                <!-- Schedule approval data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="dashboard-section">
+                    <h2>Visit Log Review</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Staff</th>
+                                    <th>Client</th>
+                                    <th>Mood</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="visit-log-review-table-body">
+                                <!-- Visit logs will be dynamically inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="dashboard-section">
+                    <h2>Staff Performance</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Staff</th>
+                                    <th>Tier</th>
+                                    <th>Attendance</th>
+                                    <th>Client Feedback</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staff-performance-table-body">
+                                <!-- Staff performance data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Task Monitor Section -->
+                <section class="dashboard-section task-monitor-section" id="task-monitor-section">
+                    <h2><i class="fas fa-tasks"></i> Real-Time Task Monitoring</h2>
+                    
+                    <!-- Analytics Summary -->
+                    <div class="analytics-grid" id="task-analytics">
+                        <div class="analytics-card">
+                            <div class="analytics-value" id="total-staff-count">0</div>
+                            <div class="analytics-label">Active Staff Today</div>
+                        </div>
+                        <div class="analytics-card green">
+                            <div class="analytics-value" id="completion-rate">0%</div>
+                            <div class="analytics-label">Completion Rate</div>
+                        </div>
+                        <div class="analytics-card orange">
+                            <div class="analytics-value" id="missed-tasks-count">0</div>
+                            <div class="analytics-label">Missed/Late Tasks</div>
+                        </div>
+                        <div class="analytics-card blue">
+                            <div class="analytics-value" id="total-tasks-count">0</div>
+                            <div class="analytics-label">Total Tasks Today</div>
+                        </div>
+                    </div>
+
+                    <div class="task-monitor-header">
+                        <div class="task-monitor-filters">
+                            <select id="filter-staff-status">
+                                <option value="all">All Staff</option>
+                                <option value="online">Online Only</option>
+                                <option value="offline">Offline Only</option>
+                            </select>
+                            <select id="filter-completion">
+                                <option value="all">All Progress</option>
+                                <option value="incomplete">Incomplete</option>
+                                <option value="complete">Complete</option>
+                            </select>
+                        </div>
+                        <button type="button" class="refresh-btn" id="refresh-task-monitor">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+
+                    <div class="staff-task-cards" id="staff-task-cards">
+                        <!-- Staff task cards will be dynamically inserted -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <!-- Chat Widget -->
+    <div id="chat-widget">
+        <button id="chat-widget-button">
+            <i class="fas fa-comments"></i>
+            <span id="chat-notification-dot" class="hidden"></span>
+        </button>
+        <div id="chat-window" class="hidden">
+            <div id="chat-header">
+                <h3>Live Chat</h3>
+                <button id="close-chat-button">&times;</button>
+            </div>
+            <div id="chat-body">
+                <div id="contact-list">
+                    <!-- Contacts will be populated by JS -->
+                </div>
+                <div id="conversation-view">
+                    <div id="message-list">
+                        <!-- Select a contact to view messages -->
+                    </div>
+                    <form id="message-form">
+                        <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off" disabled>
+                        <button type="submit" disabled><i class="fas fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/notifications.js"></script>
+    <div id="notification-container"></div>
+
+    <!-- Create Client Modal -->
+    <div id="create-client-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2>Create New Client</h2>
+            <form id="create-client-form">
+                <div class="form-group">
+                    <label for="create-client-name">Name</label>
+                    <input type="text" id="create-client-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="create-client-address">Address</label>
+                    <input type="text" id="create-client-address" required>
+                </div>
+                <div class="form-group">
+                    <label for="create-client-phone">Phone</label>
+                    <input type="tel" id="create-client-phone" required>
+                </div>
+                <button type="submit" class="submit-button">Create Client</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Visit Review Modal -->
+    <div id="visit-review-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2>Review Visit Log</h2>
+            <form id="visit-review-form">
+                <input type="hidden" id="review-visit-index">
+                <div class="form-group">
+                    <label>Staff:</label>
+                    <p id="review-staff-name"></p>
+                </div>
+                <div class="form-group">
+                    <label>Client:</label>
+                    <p id="review-client-name"></p>
+                </div>
+                <div class="form-group">
+                    <label>Date:</label>
+                    <p id="review-visit-date"></p>
+                </div>
+                <div class="form-group">
+                    <label>Tasks Completed:</label>
+                    <p id="review-tasks"></p>
+                </div>
+                <div class="form-group">
+                    <label>Activity:</label>
+                    <p id="review-activity"></p>
+                </div>
+                <div class="form-group">
+                    <label>Mood:</label>
+                    <p id="review-mood"></p>
+                </div>
+                <div class="form-group">
+                    <label>Notes:</label>
+                    <p id="review-notes"></p>
+                </div>
+                <div class="form-group">
+                    <label for="supervisor-feedback">Supervisor Feedback (optional)</label>
+                    <textarea id="supervisor-feedback" rows="3" placeholder="Enter any feedback..."></textarea>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:15px;">
+                    <button type="button" id="reject-visit-btn" class="submit-button-secondary">Reject</button>
+                    <button type="submit" class="submit-button">Approve</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="notification-container"></div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/roles.js"></script>
+    <script src="../js/role-assignment.js"></script>
+    <script src="../js/branding-loader.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/subscription.js"></script>
+    <script src="../js/supervisor.js"></script>
+    <script src="../js/chat.js"></script>
+    <script>
+    (function(){
+        const raw = localStorage.getItem('loggedInUser');
+        if(!raw){ location.href = '../index.html'; return; }
+        try{
+            const user = JSON.parse(raw);
+            if(!user){ location.href = '../index.html'; return; }
+            const role = user.role || user.userRole || user.roleName || '';
+            if(document.getElementById('loggedInUser')){
+                document.getElementById('loggedInUser').textContent = user.name || user.username || user.email || 'User';
+            }
+            const map = { owner: 'owner-dashboard.html', supervisor: 'supervisor-dashboard.html', cna: 'staff-dashboard.html', rn: 'nurse-dashboard.html', therapist: 'therapist-dashboard.html', family: 'family-portal.html', agency_owner: 'agency-owner-dashboard.html' };
+            if(role !== 'supervisor'){
+                const target = map[role];
+                if(target) location.href = target; else location.href = '../index.html';
+                return;
+            }
+            const logoutBtn = document.getElementById('logout-button');
+            if(logoutBtn) logoutBtn.addEventListener('click', function(){ localStorage.removeItem('loggedInUser'); location.href = '../index.html'; });
+        }catch(e){ localStorage.removeItem('loggedInUser'); location.href = '../index.html'; }
+    })();
+    </script>
+
+    <!-- Task Monitor JavaScript -->
+    <script>
+    (function() {
+        'use strict';
+        
+        const TASKS_STORAGE_KEY = 'staffTaskChecklists';
+        const today = new Date().toISOString().split('T')[0];
+        
+        // Sample staff for demo (in production, load from API)
+        const demoStaff = [
+            { id: 'john_cna', name: 'John Smith', role: 'CNA' },
+            { id: 'jane_cna', name: 'Jane Doe', role: 'CNA' },
+            { id: 'mike_aide', name: 'Mike Johnson', role: 'Home Health Aide' }
+        ];
+        
+        // Get all task data
+        function getAllTaskData() {
+            return JSON.parse(localStorage.getItem(TASKS_STORAGE_KEY) || '{}');
+        }
+        
+        // Check if staff is "online" (has activity today)
+        function isStaffOnline(staffId) {
+            const allData = getAllTaskData();
+            const userKey = `${staffId}_${today}`;
+            return !!allData[userKey];
+        }
+        
+        // Get staff tasks for today
+        function getStaffTasks(staffId) {
+            const allData = getAllTaskData();
+            const userKey = `${staffId}_${today}`;
+            return allData[userKey] || null;
+        }
+        
+        // Calculate task status
+        function calculateTaskStatus(task) {
+            if (task.completed) {
+                if (task.dueTime && task.completedAt) {
+                    const dueDate = new Date(`${today}T${task.dueTime}:00`);
+                    const completedDate = new Date(task.completedAt);
+                    return completedDate > dueDate ? 'late' : 'completed';
+                }
+                return 'completed';
+            }
+            if (task.dueTime) {
+                const dueDate = new Date(`${today}T${task.dueTime}:00`);
+                if (new Date() > dueDate) return 'missed';
+            }
+            return 'pending';
+        }
+        
+        // Format timestamp
+        function formatTime(isoString) {
+            if (!isoString) return '';
+            return new Date(isoString).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        }
+        
+        // Render analytics
+        function renderAnalytics() {
+            const allData = getAllTaskData();
+            let totalStaff = 0;
+            let totalTasks = 0;
+            let completedTasks = 0;
+            let missedLateTasks = 0;
+            
+            Object.keys(allData).forEach(key => {
+                if (key.endsWith(`_${today}`)) {
+                    totalStaff++;
+                    const userData = allData[key];
+                    if (userData.tasks) {
+                        userData.tasks.forEach(task => {
+                            totalTasks++;
+                            const status = calculateTaskStatus(task);
+                            if (status === 'completed') completedTasks++;
+                            if (status === 'late' || status === 'missed') missedLateTasks++;
+                        });
+                    }
+                }
+            });
+            
+            const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            
+            document.getElementById('total-staff-count').textContent = totalStaff;
+            document.getElementById('completion-rate').textContent = `${completionRate}%`;
+            document.getElementById('missed-tasks-count').textContent = missedLateTasks;
+            document.getElementById('total-tasks-count').textContent = totalTasks;
+        }
+        
+        // Render staff card
+        function renderStaffCard(staff, userData) {
+            const isOnline = !!userData;
+            const tasks = userData ? userData.tasks : [];
+            const completedCount = tasks.filter(t => t.completed).length;
+            const totalCount = tasks.length;
+            const progressPercent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
+            
+            const taskListHtml = tasks.slice(0, 5).map(task => {
+                const status = calculateTaskStatus(task);
+                const iconClass = status;
+                const icon = status === 'completed' ? 'fa-check-circle' : 
+                             status === 'late' ? 'fa-exclamation-circle' :
+                             status === 'missed' ? 'fa-times-circle' : 'fa-circle';
+                return `
+                    <div class="mini-task-item">
+                        <span class="mini-task-icon ${iconClass}"><i class="fas ${icon}"></i></span>
+                        <span class="mini-task-name">${task.name}</span>
+                        <span class="mini-task-time">${task.completedAt ? formatTime(task.completedAt) : (task.dueTime || '')}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            const moreTasksText = tasks.length > 5 ? `<div class="mini-task-item" style="color:#666;font-style:italic;">+ ${tasks.length - 5} more tasks...</div>` : '';
+            
+            return `
+                <div class="staff-task-card" data-staff-id="${staff.id}">
+                    <div class="staff-task-card-header">
+                        <div>
+                            <div class="staff-name">${staff.name}</div>
+                            <div style="color:#666;font-size:0.85rem;">${staff.role}</div>
+                        </div>
+                        <span class="staff-status ${isOnline ? 'status-online' : 'status-offline'}">
+                            ${isOnline ? 'Active' : 'Offline'}
+                        </span>
+                    </div>
+                    ${isOnline ? `
+                        <div class="task-progress-mini">
+                            <div class="fill" style="width: ${progressPercent}%"></div>
+                        </div>
+                        <div class="task-summary-text">
+                            <strong>${completedCount}/${totalCount}</strong> tasks completed
+                        </div>
+                        <div class="mini-task-list">
+                            ${taskListHtml}
+                            ${moreTasksText}
+                        </div>
+                        <div class="last-updated">
+                            Last activity: ${userData.shiftStart ? formatTime(userData.shiftStart) : 'N/A'}
+                        </div>
+                    ` : `
+                        <div class="task-summary-text" style="text-align:center;padding:2rem 0;color:#999;">
+                            No activity recorded today
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+        
+        // Render all staff cards
+        function renderTaskMonitor() {
+            const container = document.getElementById('staff-task-cards');
+            if (!container) return;
+            
+            const statusFilter = document.getElementById('filter-staff-status')?.value || 'all';
+            const completionFilter = document.getElementById('filter-completion')?.value || 'all';
+            
+            // Get all staff with data for today
+            const allData = getAllTaskData();
+            const staffWithData = [];
+            
+            // Add demo staff
+            demoStaff.forEach(staff => {
+                const userData = getStaffTasks(staff.id);
+                staffWithData.push({ staff, userData });
+            });
+            
+            // Also check for any other users in localStorage
+            Object.keys(allData).forEach(key => {
+                if (key.endsWith(`_${today}`)) {
+                    const userId = key.replace(`_${today}`, '');
+                    if (!demoStaff.find(s => s.id === userId)) {
+                        const userData = allData[key];
+                        staffWithData.push({
+                            staff: { id: userId, name: userId, role: 'Staff' },
+                            userData
+                        });
+                    }
+                }
+            });
+            
+            // Apply filters
+            const filtered = staffWithData.filter(({ staff, userData }) => {
+                const isOnline = !!userData;
+                
+                // Status filter
+                if (statusFilter === 'online' && !isOnline) return false;
+                if (statusFilter === 'offline' && isOnline) return false;
+                
+                // Completion filter
+                if (completionFilter !== 'all' && userData) {
+                    const tasks = userData.tasks || [];
+                    const allComplete = tasks.every(t => t.completed);
+                    if (completionFilter === 'complete' && !allComplete) return false;
+                    if (completionFilter === 'incomplete' && allComplete) return false;
+                }
+                
+                return true;
+            });
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#666;padding:2rem;">No staff match the current filters.</p>';
+            } else {
+                container.innerHTML = filtered.map(({ staff, userData }) => renderStaffCard(staff, userData)).join('');
+            }
+            
+            renderAnalytics();
+        }
+        
+        // Setup navigation for task monitor view
+        function setupTaskMonitorNav() {
+            const sidebar = document.querySelector('.sidebar-nav');
+            if (!sidebar) return;
+            
+            sidebar.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'A') return;
+                const view = e.target.dataset.view;
+                
+                const taskSection = document.getElementById('task-monitor-section');
+                if (taskSection) {
+                    if (view === 'tasks') {
+                        taskSection.classList.add('active');
+                        renderTaskMonitor();
+                    } else {
+                        taskSection.classList.remove('active');
+                    }
+                }
+            });
+            
+            // Refresh button
+            const refreshBtn = document.getElementById('refresh-task-monitor');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', () => {
+                    refreshBtn.querySelector('i').classList.add('fa-spin');
+                    setTimeout(() => {
+                        renderTaskMonitor();
+                        refreshBtn.querySelector('i').classList.remove('fa-spin');
+                    }, 500);
+                });
+            }
+            
+            // Filter listeners
+            ['filter-staff-status', 'filter-completion'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('change', renderTaskMonitor);
+            });
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupTaskMonitorNav();
+            
+            // Check if tasks view should be active by default
+            const activeNav = document.querySelector('.sidebar-nav a.active');
+            if (activeNav && activeNav.dataset.view === 'tasks') {
+                const taskSection = document.getElementById('task-monitor-section');
+                if (taskSection) {
+                    taskSection.classList.add('active');
+                    renderTaskMonitor();
+                }
+            }
+            
+            // Auto-refresh every 30 seconds
+            setInterval(() => {
+                const taskSection = document.getElementById('task-monitor-section');
+                if (taskSection && taskSection.classList.contains('active')) {
+                    renderTaskMonitor();
+                }
+            }, 30000);
+        });
+    })();
+    </script>
+    
+    <!-- Mobile Navigation -->
+    <script src="../js/mobile-nav.js"></script>
+    <script src="../js/mobile-utils.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        });
+    }
+    </script>
+</body>
+</html>

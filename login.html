@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Legacy Home Care</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2f6f6d">
+    
+    <!-- iOS PWA Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="CareDash">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-header">
+            <img src="assets/logo.svg" alt="Legacy Home Care" class="logo-img" style="width: 80px; height: 80px; margin-bottom: 20px;" />
+            <h2>Legacy Home Care</h2>
+            <p>Please sign in to continue</p>
+        </div>
+        <form id="login-form">
+            <div id="error-message" class="error-message"></div>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" required autocomplete="username">
+            </div>
+            <div class="form-group password-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" autocomplete="current-password">
+                <span class="password-toggle-icon">👁️</span>
+            </div>
+            <div class="form-group">
+                <label for="role">Select Your Role</label>
+                <select id="role" required>
+                    <option value="" disabled selected>--Please choose an option--</option>
+                    <option value="owner">Owner / Admin</option>
+                    <option value="supervisor">Supervisor / Office Manager</option>
+                    <option value="cna">CNA / Care Staff</option>
+                    <option value="rn">RN / LPN / Nurse</option>
+                    <option value="therapist">Therapist / Specialist</option>
+                    <option value="family">Family / Client</option>
+                    <option value="agency_owner">Agency Owner</option>
+                </select>
+            </div>
+            <button type="submit" id="login-button">Login</button>
+            <div class="login-footer">
+                <a href="#" onclick="alert('Contact Owner to reset password for demo.');return false;">Forgot Password?</a>
+                <a href="/register">Become an Agency Owner</a>
+            </div>
+        </form>
+        <p class="security-note">Note: This is a simulation. For a real system, ensure server-side authentication and hashed passwords.</p>
+        <p style="margin-top: 10px; text-align: center;">
+            <a href="#" onclick="localStorage.clear(); location.reload(); return false;" style="color: #888; font-size: 12px;">Reset Demo Data</a>
+        </p>
+    </div>
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

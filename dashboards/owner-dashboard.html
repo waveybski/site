@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Owner Dashboard - Legacy Home Care</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2f6f6d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="CareDash">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="../css/professional.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/chat.css">
+    <link rel="stylesheet" href="../css/mobile-optimizations.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.svg" alt="Legacy Home Care" class="logo-img" />
+                <h3>Platform Owner</h3>
+            </div>
+            <nav>
+                <ul class="sidebar-nav">
+                    <li><a href="#" data-view="dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Overview</a></li>
+                    <li class="nav-section">MANAGEMENT</li>
+                    <li><a href="#" data-view="agencies"><i class="fas fa-building"></i> Agencies</a></li>
+                    <li><a href="#" data-view="branding"><i class="fas fa-palette"></i> Branding</a></li>
+                    <li><a href="#" data-view="subscriptions"><i class="fas fa-credit-card"></i> Subscriptions</a></li>
+                    <li class="nav-section">SYSTEM</li>
+                    <li><a href="#" data-view="audit-logs"><i class="fas fa-history"></i> Audit Logs</a></li>
+                    <li><a href="#" data-view="security"><i class="fas fa-shield-alt"></i> Security</a></li>
+                    <li><a href="#" data-view="settings"><i class="fas fa-cog"></i> Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <main class="main-content" id="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 id="view-title">Platform Overview</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        Welcome, <span id="loggedInUser"></span>
+                    </div>
+                    <button id="logout-button" class="logout-button">Logout</button>
+                </div>
+            </header>
+            <div id="view-content">
+                <div style="padding: 40px; text-align: center; color: #888;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2em; margin-bottom: 15px;"></i>
+                    <p>Loading dashboard...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Chat Widget -->
+    <div id="chat-widget">
+        <button id="chat-widget-button">
+            <i class="fas fa-comments"></i>
+            <span id="chat-notification-dot" class="hidden"></span>
+        </button>
+        <div id="chat-window" class="hidden">
+            <div id="chat-header">
+                <h3>Live Chat</h3>
+                <button id="close-chat-button">&times;</button>
+            </div>
+            <div id="chat-body">
+                <div id="contact-list"></div>
+                <div id="conversation-view">
+                    <div id="message-list"></div>
+                    <form id="message-form">
+                        <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off" disabled>
+                        <button type="submit" disabled><i class="fas fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/subscription.js"></script>
+    <script src="../js/owner.js"></script>
+    <script src="../js/chat.js"></script>
+    <script>
+    (function(){
+        const raw = localStorage.getItem('loggedInUser');
+        if(!raw){ location.href = '../index.html'; return; }
+        try{
+            const user = JSON.parse(raw);
+            if(!user){ location.href = '../index.html'; return; }
+            const role = user.role || user.userRole || user.roleName || '';
+            if(role !== 'owner'){
+                const map = { supervisor: 'supervisor-dashboard.html', cna: 'staff-dashboard.html', rn: 'nurse-dashboard.html', therapist: 'therapist-dashboard.html', family: 'family-portal.html', agency_owner: 'agency-owner-dashboard.html' };
+                const target = map[role];
+                if(target) location.href = target; else location.href = '../index.html';
+                return;
+            }
+        }catch(e){ localStorage.removeItem('loggedInUser'); location.href = '../index.html'; }
+    })();
+    </script>
+    
+    <!-- Mobile Navigation -->
+    <script src="../js/mobile-nav.js"></script>
+    <script src="../js/mobile-utils.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        });
+    }
+    </script>
+</body>
+</html>

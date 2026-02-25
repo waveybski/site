@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Created - Legacy Home Care</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2f6f6d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        .success-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            animation: scaleIn 0.5s ease-out;
+        }
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+        .success-container h1 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .success-container p {
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        .credentials-box {
+            background-color: #f5f5f5;
+            border-left: 4px solid #4CAF50;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 4px;
+            text-align: left;
+        }
+        .credentials-box h3 {
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .credential-item {
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .credential-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+        .credential-value {
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 3px;
+            border: 1px solid #ddd;
+            flex: 1;
+            margin-left: 10px;
+            text-align: right;
+            word-break: break-all;
+        }
+        .copy-btn {
+            background: #ddd;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-left: 5px;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        .copy-btn:hover {
+            background: #999;
+            color: white;
+        }
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            text-align: left;
+            font-size: 13px;
+            color: #856404;
+        }
+        .warning-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .next-steps {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            text-align: left;
+            font-size: 13px;
+            color: #1565c0;
+        }
+        .next-steps h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        .next-steps ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .next-steps li {
+            margin-bottom: 8px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+        .btn-secondary {
+            background-color: #ddd;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background-color: #bbb;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-icon">🎉</div>
+        
+        <h1>Welcome!</h1>
+        <p>Your Legacy Home Care agency account has been successfully created.</p>
+
+        <div class="credentials-box" id="credentials-content">
+            <h3>Login Credentials</h3>
+            <div class="loading" style="display: block; margin: 20px auto;"></div>
+            <p style="color: #999; font-size: 12px;">Loading your credentials...</p>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Important:</strong>
+            For security, you must change your temporary password on your first login.
+        </div>
+
+        <div class="next-steps">
+            <h4>Next Steps:</h4>
+            <ol>
+                <li>Log in to your account using the credentials above</li>
+                <li>Change your temporary password immediately</li>
+                <li>Complete your agency profile and branding</li>
+                <li>Add staff members to your team</li>
+                <li>Start managing schedules and visits</li>
+            </ol>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-secondary" onclick="window.location.href='/login.html'">Go to Login</button>
+        </div>
+
+        <p style="font-size: 12px; color: #999; margin-top: 20px;">
+            An email with your credentials has been sent to your email address.
+        </p>
+    </div>
+
+    <script>
+        // Get session ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionId = urlParams.get('session_id');
+
+        if (!sessionId) {
+            window.location.href = '/login.html';
+        }
+
+        // Fetch credentials (simulated from server)
+        fetch(`/api/checkout/success/${sessionId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                // Generate credentials for display (in real implementation, 
+                // this would come from the webhook response or separate API)
+                // For now, we'll show the agency name and email
+                const generatedUsername = data.agencyName.toLowerCase().replace(/\s+/g, '');
+                
+                document.getElementById('credentials-content').innerHTML = `
+                    <h3>Login Credentials</h3>
+                    <p style="color: #666; margin-bottom: 15px; font-size: 14px;">
+                        Your account has been created. Use these credentials to log in:
+                    </p>
+                    <div class="credential-item">
+                        <span class="credential-label">Username:</span>
+                        <span class="credential-value">${generatedUsername}</span>
+                        <button class="copy-btn" onclick="copyToClipboard('${generatedUsername}')">Copy</button>
+                    </div>
+                    <div class="credential-item" style="margin-top: 0;">
+                        <span class="credential-label" style="display: flex; align-items: center;">
+                            Temp Password:
+                            <span style="font-size: 11px; color: #999; margin-left: 5px;">(Will be sent to email)</span>
+                        </span>
+                        <span class="credential-value">••••••••</span>
+                    </div>
+                    <p style="color: #999; font-size: 12px; margin-top: 12px; text-align: left;">
+                        ✓ Check your email (${data.ownerEmail}) for password
+                    </p>
+                `;
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('credentials-content').innerHTML = `
+                    <p style="color: #d32f2f;">Failed to load credentials. Please check your email for login information.</p>
+                `;
+            });
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            }).catch(() => {
+                alert('Failed to copy');
+            });
+        }
+
+        function showError(msg) {
+            document.querySelector('.success-container').innerHTML = `
+                <div style="color: #d32f2f; font-size: 16px; margin: 20px 0;">
+                    <p>⚠️ ${msg}</p>
+                    <button class="btn-primary" onclick="window.location.href='/login.html'">Back to Login</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
